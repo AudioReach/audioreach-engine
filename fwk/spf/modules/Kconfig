@@ -44,4 +44,8 @@ config SH_MEM_PUSH_MODE
         tristate "Enable SH_MEM_PUSH_MODE Library"
         default y
 
+config HISTORY_BUFFER
+        tristate "Enable HISTORY_BUFFER Library"
+        default y
+
 endmenu
