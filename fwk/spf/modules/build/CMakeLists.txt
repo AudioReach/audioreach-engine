@@ -19,6 +19,7 @@ include_directories(
 
 #Add the sub directories
 add_subdirectory(../data_logging/build data_logging)
+add_subdirectory(../history_buffer/build history_buffer)
 if (CONFIG_ARCH_LINUX)
 add_subdirectory(../irm/build irm)
 endif()
