@@ -1,9 +1,6 @@
 #[[
    @file CMakeLists.txt
-
    @brief
-
-
 ]]
 cmake_minimum_required(VERSION 3.10)
 
@@ -25,3 +22,4 @@ add_subdirectory(../rd_sh_mem_ep/build rd_sh_mem_ep)
 add_subdirectory(../sync_fwk_ext/build sync_fwk_ext)
 add_subdirectory(../wr_sh_mem_ep/build wr_sh_mem_ep)
 add_subdirectory(../thin_topo_cntr_utils/build thin_topo_cntr_utils)
+add_subdirectory(../ipc_fwk_ext/build ipc_fwk_ext)

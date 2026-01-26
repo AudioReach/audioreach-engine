@@ -1,9 +1,6 @@
 #[[
    @file CMakeLists.txt
-
    @brief
-
-
 ]]
 cmake_minimum_required(VERSION 3.10)
 
@@ -16,6 +13,7 @@ include_directories(
                     ../ext/cntr_frame_dur_fwk_ext/inc
                     ../ext/sync_fwk_ext/inc
                     ../ext/voice_delivery_fwk_ext/inc
+                    ../ext/ipc_fwk_ext/inc
                    )
 
 #Add the sub directory
