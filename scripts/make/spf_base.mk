@@ -151,6 +151,10 @@ $(foreach h2xm_header, $(LOCAL_SPF_MODULE_H2XML_HEADERS), \
 # refresh amdb autogen
 RET := $(shell export BUILDPATH=""; export OPENSRC="y"; export PROJECT_BINARY_DIR=$(PROJECT_BINARY_DIR); export PROJECT_SOURCE_DIR=$(PROJECT_SOURCE_DIR); export CHIPSET=$(SPF_CHIPSET); export TGT_SPECIFIC_FOLDER=linux; export TIMESTAMP="$(SPF_TIME_STAMP)"; export ARCH=linux; export AR_VERSION=1.0-0; export AR_MAJOR_VERSION=1; export AR_MINOR_VERSION=0; export AR_PATCHLEVEL=0; python3 $(PROJECT_SOURCE_DIR)/scripts/spf/spf_libs_config_parser.py -c $(SPF_CHIPSET) -f "GEN_SHARED_LIBS")
 
+LOCAL_MODULE_SUFFIX := .so.$(LOCAL_SPF_MODULE_MAJOR_VER)
+LOCAL_MODULE_SYMLINKS := $(LOCAL_MODULE).so
+LOCAL_LDFLAGS += -Wl,-soname,$(LOCAL_MODULE).so.$(LOCAL_SPF_MODULE_MAJOR_VER)
+
 $(call clear_var_list, $(local_spf_variables))
 
 include $(BUILD_SHARED_LIBRARY)
