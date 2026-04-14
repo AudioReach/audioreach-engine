@@ -23,7 +23,7 @@ extern "C" {
 #endif //__cplusplus
 
 
-typedef pthread_mutex_t  *posal_inline_mutex_t;
+typedef pthread_mutex_t  posal_inline_mutex_t;
 
 /**
  Initializes a mutex. Recursive mutexes are always used.
@@ -43,24 +43,17 @@ None. @newpage
 */
 static inline ar_result_t posal_inline_mutex_init(posal_inline_mutex_t *pposal_mutex)
 {
-    pthread_mutex_t* mutex = NULL;
     pthread_mutexattr_t attr;
-    mutex = ((pthread_mutex_t *) malloc(sizeof(pthread_mutex_t)));
-    if (NULL == mutex)
-    {
-        return AR_ENOMEMORY;
-    }
     pthread_mutexattr_init(&attr);
 #if defined(ARSPF_PLATFORM_QNX)
     pthread_mutexattr_setrecursive(&attr, PTHREAD_RECURSIVE_ENABLE);
 #else
     pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
 #endif
-    pthread_mutex_init(mutex, &attr);
+    int rc = pthread_mutex_init(pposal_mutex, &attr);
     pthread_mutexattr_destroy(&attr);
-	*pposal_mutex = mutex;
 
-    return AR_EOK;
+    return (rc == 0) ? AR_EOK : AR_EFAILED;
 }
 
 /**
@@ -81,11 +74,7 @@ static inline ar_result_t posal_inline_mutex_init(posal_inline_mutex_t *pposal_m
  */
 static inline void posal_inline_mutex_deinit(posal_inline_mutex_t *pposal_mutex)
 {
-    pthread_mutex_t* mutex;
-    mutex = *pposal_mutex;
-    pthread_mutex_destroy(mutex);
-    free(mutex);
-    *pposal_mutex = NULL;
+    pthread_mutex_destroy(pposal_mutex);
 }
 
 
