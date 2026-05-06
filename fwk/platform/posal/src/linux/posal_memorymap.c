@@ -22,6 +22,7 @@
 #include "spf_hashtable.h"
 #ifdef POSAL_MMAP_VFIO
 #include "plat_vfio.h"
+#include "posal_vfio_reg.h"
 #endif /* POSAL_MMAP_VFIO */
 
 #ifdef POSAL_MMAP_EXTN
@@ -37,10 +38,21 @@ extern void *mdf_mem_base_va_addr;
 
 #define POSAL_MEMORYMAP_HASH_TABLE_SIZE 16
 #define POSAL_MEMORYMAP_HASH_TABLE_RESIZE_FACTOR 2
+#define POSAL_MEMORYMAP_SHMEM_ID_BITS 24U
+#define POSAL_MEMORYMAP_SHMEM_ID_MAX  ((1U << POSAL_MEMORYMAP_SHMEM_ID_BITS) - 1U)
 
 #ifdef POSAL_MMAP_VFIO
-#define VFIO_DEV_NAME "soc@0:umd_audio_hlos@1"
+#ifndef VFIO_DEV_NAME
+#error "VFIO_DEV_NAME must be defined when POSAL_MMAP_VFIO is enabled"
+#endif
+#ifndef VFIO_DEV_BASE_PA
+#error "VFIO_DEV_BASE_PA must be defined when POSAL_MMAP_VFIO is enabled"
+#endif
 struct plat_vfio g_pvfio;
+/* Single mapping of the whole VFIO memory region, shared by all shm map nodes */
+static void *g_vfio_base_va = NULL;
+/* VFIO base PA read from sysfs at init. VFIO_DEV_BASE_PA is only a cross-check. */
+static uint64_t g_vfio_base_pa = 0;
 #endif /* POSAL_MMAP_VFIO */
 
 /* -----------------------------------------------------------------------
@@ -138,6 +150,11 @@ typedef struct posal_memorymap_internal_t
 posal_memorymap_internal_t          g_posal_memorymap_internal;
 posal_memorymap_internal_t *        g_posal_memorymap_internal_ptr = NULL;
 
+/* Monotonically incrementing counter used to generate unique shmem IDs when the
+ * caller does not supply one. Avoids pointer-truncation collisions on 64-bit systems.
+ * Starts at 1 so that 0 is never a valid auto-generated ID. */
+static uint32_t g_shmem_id_counter = 1;
+
 /**< Posal memory map get mem rgion attribute from shmm handle struct */
 typedef struct mem_region_attrib_from_shmm_handle_struct_t
 {
@@ -180,6 +197,8 @@ static ar_result_t memorymap_util_cmd_handler(uint32_t client_token,
                                               uint32_t command,
                                               void *   args);
 
+static uint32_t allocate_unused_24bit_shmem_id(void);
+
 /**
  *This function adds the memory map node to the client list and
  *appropriately update the posal_globalstate .
@@ -208,6 +227,30 @@ static void posal_memorymap_shm_map_hashnode_free(void *free_context_ptr, spf_ha
    }
 }
 
+static uint32_t allocate_unused_24bit_shmem_id(void)
+{
+   uint32_t attempts = POSAL_MEMORYMAP_SHMEM_ID_MAX;
+
+   while (attempts--)
+   {
+      uint32_t auto_id = g_shmem_id_counter++;
+      if ((0 == g_shmem_id_counter) || (g_shmem_id_counter > POSAL_MEMORYMAP_SHMEM_ID_MAX))
+      {
+         g_shmem_id_counter = 2;
+         auto_id = 1;
+      }
+
+      if (NULL == spf_hashtable_find(&g_posal_memorymap_internal_ptr->shmmap_ht,
+                                     &auto_id,
+                                     sizeof(auto_id)))
+      {
+         return auto_id;
+      }
+   }
+
+   return 0;
+}
+
 void posal_memorymap_global_init()
 {
    memset((void *)posal_globalstate.mem_map_client_list, 0, sizeof(posal_globalstate.mem_map_client_list));
@@ -225,6 +268,8 @@ void posal_memorymap_global_init()
    if (result != AR_EOK)
    {
       AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: Failed to create hashtable for posal_memorymap.");
+      g_posal_memorymap_internal_ptr = NULL;
+      return;
    }
 
    result = spf_hashtable_init(&g_posal_memorymap_internal.shmmap_ht,
@@ -236,6 +281,9 @@ void posal_memorymap_global_init()
    if (result != AR_EOK)
    {
       AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: Failed to create hashtable for posal_memorymap_shm_map.");
+      spf_hashtable_deinit(&g_posal_memorymap_internal.memmap_ht);
+      g_posal_memorymap_internal_ptr = NULL;
+      return;
    }
 
 #ifdef POSAL_MMAP_VFIO
@@ -243,6 +291,31 @@ void posal_memorymap_global_init()
    if (result != AR_EOK)
    {
       AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: plat_vfio_device_init failed with result : %d", result);
+      return;
+   }
+
+   /* The base PA comes from sysfs. Kconfig VFIO_DEV_BASE_PA is only a cross-check. On read or mismatch
+    * failure the region is not mapped, so every map call fails (in_region check in the map-v2 path). */
+   if (0 != posal_vfio_reg_read_base("/sys/bus/platform/devices/" VFIO_DEV_NAME, &g_vfio_base_pa))
+   {
+      AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: cannot read VFIO base from /sys/bus/platform/devices/" VFIO_DEV_NAME "/of_node/reg");
+      g_vfio_base_pa = 0;
+      return;
+   }
+   if (g_vfio_base_pa != (uint64_t)VFIO_DEV_BASE_PA)
+   {
+      AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: sysfs VFIO base 0x%llx differs from VFIO_DEV_BASE_PA 0x%llx",
+             (unsigned long long)g_vfio_base_pa, (unsigned long long)VFIO_DEV_BASE_PA);
+      g_vfio_base_pa = 0;
+      return;
+   }
+   AR_MSG(DBG_HIGH_PRIO, "posal_memorymap: VFIO base 0x%llx from sysfs matches VFIO_DEV_BASE_PA",
+          (unsigned long long)g_vfio_base_pa);
+
+   g_vfio_base_va = plat_vfio_map_mem(&g_pvfio, 0);
+   if (NULL == g_vfio_base_va)
+   {
+      AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: plat_vfio_map_mem failed");
    }
 #endif /* POSAL_MMAP_VFIO */
 }
@@ -284,6 +357,11 @@ void posal_memorymap_global_deinit()
    posal_mutex_unlock(posal_globalstate.mutex);
 
 #ifdef POSAL_MMAP_VFIO
+   if (NULL != g_vfio_base_va)
+   {
+      plat_vfio_unmap_mem(&g_pvfio, g_vfio_base_va, 0);
+      g_vfio_base_va = NULL;
+   }
    plat_vfio_device_deinit(&g_pvfio);
 #endif /* POSAL_MMAP_VFIO */
 }
@@ -338,7 +416,6 @@ ar_result_t posal_memorymap_register(uint32_t *client_token_ptr, POSAL_HEAP_ID h
    {
       if (NULL == posal_globalstate.mem_map_client_list[client_idx])
       {
-         posal_globalstate.num_registered_memmap_clients++;
          break;
       }
    }
@@ -355,14 +432,14 @@ ar_result_t posal_memorymap_register(uint32_t *client_token_ptr, POSAL_HEAP_ID h
       return AR_EFAILED;
    }
 
-   /*End of critical section*/
+   /*End of critical section - release lock before allocating memory */
    posal_mutex_unlock(posal_globalstate.mutex);
 
    /* allocate space for client */
    client_ptr = (posal_memorymap_client_t *)posal_memory_malloc(sizeof(posal_memorymap_client_t), heap_id);
    if (NULL == client_ptr)
    {
-      AR_MSG(DBG_HIGH_PRIO, "posal_memorymap cannot register client ");
+      AR_MSG(DBG_ERROR_PRIO, "posal_memorymap cannot register client: out of memory");
       return AR_ENOMEMORY;
    }
    POSAL_ZEROAT(client_ptr);
@@ -375,19 +452,33 @@ ar_result_t posal_memorymap_register(uint32_t *client_token_ptr, POSAL_HEAP_ID h
    if (NULL == new_memorymap_hashnode_ptr)
    {
       AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: Failed to allocate memory for hash node.");
+      posal_mutex_destroy(&client_ptr->mClientMutex);
+      posal_memory_free(client_ptr);
       return AR_ENOMEMORY;
    }
-   memset(new_memorymap_hashnode_ptr, 0, sizeof(new_memorymap_hashnode_ptr));
+   memset(new_memorymap_hashnode_ptr, 0, sizeof(*new_memorymap_hashnode_ptr));
 
    new_memorymap_hashnode_ptr->hash_node.key_ptr  = &new_memorymap_hashnode_ptr->client_token;
    new_memorymap_hashnode_ptr->hash_node.key_size = sizeof(client_idx);
    new_memorymap_hashnode_ptr->hash_node.next_ptr = NULL;
 
-   /* add to global debug structure, add new client node to the linked list. */
+   /* Re-acquire lock to atomically claim the slot and insert into hash table */
    posal_mutex_lock(posal_globalstate.mutex);
+
+   /* Re-check the slot is still free (another thread may have taken it) */
+   if (NULL != posal_globalstate.mem_map_client_list[client_idx])
+   {
+      AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: client slot %lu was taken concurrently", client_idx);
+      posal_mutex_unlock(posal_globalstate.mutex);
+      posal_mutex_destroy(&client_ptr->mClientMutex);
+      posal_memory_free(client_ptr);
+      posal_memory_free(new_memorymap_hashnode_ptr);
+      return AR_EFAILED;
+   }
 
    posal_globalstate.mem_map_client_list[client_idx] = client_ptr;
    client_ptr->client_id                              = client_idx;
+   posal_globalstate.num_registered_memmap_clients++;
 
    new_memorymap_hashnode_ptr->client_token       = client_idx + 1;/* To avoid 0 as key */
    new_memorymap_hashnode_ptr->client_ptr         = client_ptr;
@@ -544,7 +635,7 @@ ar_result_t posal_memorymap_shm_mem_map_v2(posal_mem_map_v2_input_args_t *in_arg
       AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: Failed to allocate memory for shm hash node.");
       return AR_ENOMEMORY;
    }
-   memset(new_shm_map_hashnode_ptr, 0, sizeof(new_shm_map_hashnode_ptr));
+   memset(new_shm_map_hashnode_ptr, 0, sizeof(*new_shm_map_hashnode_ptr));
 
 #ifdef POSAL_MMAP_VFIO
    new_shm_map_hashnode_ptr->hash_node.key_ptr  = &new_shm_map_hashnode_ptr->unique_shmem_id_24bit;
@@ -561,8 +652,18 @@ ar_result_t posal_memorymap_shm_mem_map_v2(posal_mem_map_v2_input_args_t *in_arg
    }
    else
    {
-      mem_map_node_ptr->shmem_id                      = (uint32_t)mem_map_node_ptr;
-      new_shm_map_hashnode_ptr->unique_shmem_id_24bit = (uint32_t)mem_map_node_ptr;
+      posal_mutex_lock(posal_globalstate.mutex);
+      uint32_t auto_id = allocate_unused_24bit_shmem_id();
+      posal_mutex_unlock(posal_globalstate.mutex);
+      if (0 == auto_id)
+      {
+         posal_memory_aligned_free(mem_map_node_ptr);
+         posal_memory_free(new_shm_map_hashnode_ptr);
+         return AR_ENOMEMORY;
+      }
+
+      mem_map_node_ptr->shmem_id                      = auto_id;
+      new_shm_map_hashnode_ptr->unique_shmem_id_24bit = auto_id;
    }
 
    /* Create records for each region */
@@ -572,18 +673,27 @@ ar_result_t posal_memorymap_shm_mem_map_v2(posal_mem_map_v2_input_args_t *in_arg
       cont_phys_regions_ptr[idx].shm_addr.mem_addr_32b.msw = shm_mem_reg_ptr[idx].shm_addr_msw;
       cont_phys_regions_ptr[idx].mem_size                  = shm_mem_reg_ptr[idx].mem_size;
 
-      cont_phys_regions_ptr[idx].virt_addr_ptr = plat_vfio_map_mem(&g_pvfio, 0);
-      if (cont_phys_regions_ptr[idx].virt_addr_ptr == MAP_FAILED)
+      /* g_vfio_base_va maps the whole VFIO memory region (index 0) once at init.
+       * Compute the sub-region VA as: base_va + (PA - g_vfio_base_pa). */
+      uint64_t pa_64 = ((uint64_t)cont_phys_regions_ptr[idx].shm_addr.mem_addr_32b.msw << 32)
+                       | (uint64_t)cont_phys_regions_ptr[idx].shm_addr.mem_addr_32b.lsw;
+      uint64_t offset_within_region = pa_64 - g_vfio_base_pa;
+      bool_t   in_region = (NULL != g_vfio_base_va) && (pa_64 >= g_vfio_base_pa) &&
+                         (offset_within_region <= g_pvfio.mem_info[0].size) &&
+                         (cont_phys_regions_ptr[idx].mem_size <=
+                          g_pvfio.mem_info[0].size - offset_within_region);
+      cont_phys_regions_ptr[idx].virt_addr_ptr = in_region
+                                                  ? (void*)((uint8_t*)g_vfio_base_va + offset_within_region)
+                                                  : NULL;
+      /* Also populate the 32-bit virt_addr field (truncated VA for legacy compatibility) */
+      cont_phys_regions_ptr[idx].virt_addr = (uint32_t)(uintptr_t)cont_phys_regions_ptr[idx].virt_addr_ptr;
+      if (!in_region)
       {
          AR_MSG(DBG_FATAL_PRIO,
-                "posal_memorymap_shm_mem_map Failed! (PA 0x%X%8X, size %d)",
+                "posal_memorymap_shm_mem_map Failed! (PA 0x%X%8X, size %d) outside VFIO region or region not mapped",
                 cont_phys_regions_ptr[idx].shm_addr.mem_addr_32b.msw,
                 cont_phys_regions_ptr[idx].shm_addr.mem_addr_32b.lsw,
                 cont_phys_regions_ptr[idx].mem_size);
-         for (uint16_t j = 0; j < idx; ++j)
-         {
-            plat_vfio_unmap_mem(&g_pvfio, cont_phys_regions_ptr[j].virt_addr_ptr ,0);
-         }
 
          /* Free the memory allocated node. */
          posal_memory_aligned_free(mem_map_node_ptr);
@@ -656,7 +766,27 @@ ar_result_t posal_memorymap_shm_mem_map_v2(posal_mem_map_v2_input_args_t *in_arg
    }
 #endif /* POSAL_MMAP_VFIO */
 
+   posal_mutex_lock(posal_globalstate.mutex);
+   if (NULL != spf_hashtable_find(&g_posal_memorymap_internal_ptr->shmmap_ht,
+                                  &new_shm_map_hashnode_ptr->unique_shmem_id_24bit,
+                                  sizeof(new_shm_map_hashnode_ptr->unique_shmem_id_24bit)))
+   {
+      posal_mutex_unlock(posal_globalstate.mutex);
+#ifndef POSAL_MMAP_VFIO
+#ifndef POSAL_MMAP_EXTN
+      for (uint16_t idx = 0; idx < num_shm_reg; ++idx)
+      {
+         munmap(cont_phys_regions_ptr[idx].virt_addr_ptr, cont_phys_regions_ptr[idx].mem_size);
+      }
+#endif /* POSAL_MMAP_EXTN */
+#endif /* POSAL_MMAP_VFIO */
+      posal_memory_aligned_free(mem_map_node_ptr);
+      posal_memory_free(new_shm_map_hashnode_ptr);
+      return AR_EALREADY;
+   }
+
    spf_hashtable_insert(&g_posal_memorymap_internal_ptr->shmmap_ht, &new_shm_map_hashnode_ptr->hash_node);
+   posal_mutex_unlock(posal_globalstate.mutex);
 
    /* return mem map handle pointer */
    *shm_mem_map_handle_ptr = new_shm_map_hashnode_ptr->unique_shmem_id_24bit;
@@ -806,7 +936,7 @@ ar_result_t posal_memorymap_virtaddr_mem_map_v2(posal_mem_map_v2_input_args_t *i
       AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: Failed to allocate memory for shm hash node.");
       return AR_ENOMEMORY;
    }
-   memset(new_shm_map_hashnode_ptr, 0, sizeof(new_shm_map_hashnode_ptr));
+   memset(new_shm_map_hashnode_ptr, 0, sizeof(*new_shm_map_hashnode_ptr));
 
    new_shm_map_hashnode_ptr->hash_node.key_ptr  = &new_shm_map_hashnode_ptr->unique_shmem_id_24bit;
    new_shm_map_hashnode_ptr->hash_node.key_size = sizeof(new_shm_map_hashnode_ptr->unique_shmem_id_24bit);
@@ -819,8 +949,18 @@ ar_result_t posal_memorymap_virtaddr_mem_map_v2(posal_mem_map_v2_input_args_t *i
    }
    else
    {
-      mem_map_node_ptr->shmem_id                      = (uint32_t)mem_map_node_ptr;
-      new_shm_map_hashnode_ptr->unique_shmem_id_24bit = (uint32_t)mem_map_node_ptr;
+      posal_mutex_lock(posal_globalstate.mutex);
+      uint32_t auto_id = allocate_unused_24bit_shmem_id();
+      posal_mutex_unlock(posal_globalstate.mutex);
+      if (0 == auto_id)
+      {
+         posal_memory_aligned_free(mem_map_node_ptr);
+         posal_memory_free(new_shm_map_hashnode_ptr);
+         return AR_ENOMEMORY;
+      }
+
+      mem_map_node_ptr->shmem_id                      = auto_id;
+      new_shm_map_hashnode_ptr->unique_shmem_id_24bit = auto_id;
    }
 
    new_shm_map_hashnode_ptr->shm_node = mem_map_node_ptr;
@@ -835,7 +975,19 @@ ar_result_t posal_memorymap_virtaddr_mem_map_v2(posal_mem_map_v2_input_args_t *i
       cont_phys_regions_ptr[idx].virt_addr_ptr = (void *)((((uint64_t)(shm_mem_reg_ptr[idx].shm_addr_msw)) << 32) | (shm_mem_reg_ptr[idx].shm_addr_lsw));
    }
 
+   posal_mutex_lock(posal_globalstate.mutex);
+   if (NULL != spf_hashtable_find(&g_posal_memorymap_internal_ptr->shmmap_ht,
+                                  &new_shm_map_hashnode_ptr->unique_shmem_id_24bit,
+                                  sizeof(new_shm_map_hashnode_ptr->unique_shmem_id_24bit)))
+   {
+      posal_mutex_unlock(posal_globalstate.mutex);
+      posal_memory_aligned_free(mem_map_node_ptr);
+      posal_memory_free(new_shm_map_hashnode_ptr);
+      return AR_EALREADY;
+   }
+
    spf_hashtable_insert(&g_posal_memorymap_internal_ptr->shmmap_ht, &new_shm_map_hashnode_ptr->hash_node);
+   posal_mutex_unlock(posal_globalstate.mutex);
 
    /* return mem map handle pointer */
    *shm_mem_map_handle_ptr = new_shm_map_hashnode_ptr->unique_shmem_id_24bit;
@@ -976,10 +1128,8 @@ ar_result_t posal_memorymap_unmap_all(uint32_t client_token)
          (posal_memorymap_region_record_t *)((uint8_t *)current_mem_map_node_ptr + sizeof(posal_memorymap_node_t));
 
 #ifdef POSAL_MMAP_VFIO
-      for (int i = 0; i < current_mem_map_node_ptr->unNumContPhysReg; ++i)
-      {
-         plat_vfio_unmap_mem(&g_pvfio, cont_phys_regions_ptr[i].virt_addr_ptr ,0);
-      }
+      /* Regions are windows into g_vfio_base_va; it is unmapped once at global deinit. */
+      (void)cont_phys_regions_ptr;
 #else
 #ifdef POSAL_MMAP_EXTN
 #else
@@ -995,6 +1145,12 @@ ar_result_t posal_memorymap_unmap_all(uint32_t client_token)
 
       /*Move the current pointer to next pointer */
       next_mem_map_node_ptr = current_mem_map_node_ptr->pNext;
+
+      /* Remove the shm hash node so the shmem_id cannot be looked up after free */
+      spf_hashtable_remove(&g_posal_memorymap_internal_ptr->shmmap_ht,
+                           &current_mem_map_node_ptr->shmem_id,
+                           sizeof(current_mem_map_node_ptr->shmem_id),
+                           NULL);
 
       /* free up the resources */
       posal_memory_aligned_free(current_mem_map_node_ptr);
@@ -1014,7 +1170,7 @@ shm_mem_unmap_all_bail_out:
           rc);
 #endif
 
-   return AR_EOK;
+   return rc;
 }
 
 ar_result_t posal_memorymap_unregister(uint32_t client_token)
@@ -1042,6 +1198,13 @@ ar_result_t posal_memorymap_unregister(uint32_t client_token)
    /* Check if the client handle is in the table  */
    if (posal_globalstate.mem_map_client_list[delete_client_ptr->client_id] == delete_client_ptr)
    {
+      /* Remove the client hash node before freeing the client */
+      uint32_t token_key = delete_client_ptr->client_id + 1;
+      spf_hashtable_remove(&g_posal_memorymap_internal_ptr->memmap_ht,
+                           &token_key,
+                           sizeof(token_key),
+                           NULL);
+
       /* destroy the client mutex before freeing the client. */
       posal_mutex_destroy(&(delete_client_ptr->mClientMutex));
 
@@ -1117,10 +1280,11 @@ ar_result_t posal_memorymap_get_virtual_addr_from_shm_handle_v2(uint32_t  client
 
 #ifdef DEBUG_POSAL_MEMORYMAP
    AR_MSG(DBG_HIGH_PRIO,
-          " posal_memorymap_get_virtual_addr_from_shmm_handle (paddr msw,paddr lsw, vaddr)->(0x%x,0x%x,0x%x)",
+          "posal_memorymap_get_virtual_addr_from_shmm_handle (paddr msw,paddr lsw, vaddr, shm_mem_map_handle)->(0x%x,0x%x,0x%x,0x%x)",
           (unsigned int)shm_addr_msw,
           (unsigned int)shm_addr_lsw,
-          (uint64_t)*virt_addr_ptr);
+          (uint64_t)*virt_addr_ptr,
+          (unsigned int)shm_mem_map_handle);
 #endif
 
    return rc;
@@ -1276,6 +1440,11 @@ static ar_result_t memorymap_util_cmd_handler(uint32_t client_token,
    posal_memorymap_hashnode_t *memorymap_hashnode_ptr =
       (posal_memorymap_hashnode_t *)spf_hashtable_find(&g_posal_memorymap_internal_ptr->memmap_ht, &client_token, sizeof(client_token));
 
+   if (NULL == memorymap_hashnode_ptr)
+   {
+      return AR_EHANDLE;
+   }
+
    posal_memorymap_client_t *client_ptr = memorymap_hashnode_ptr->client_ptr;
 
    /* lock the access of the list */
@@ -1290,6 +1459,15 @@ static ar_result_t memorymap_util_cmd_handler(uint32_t client_token,
       (posal_memorymap_shm_map_hashnode_t *)spf_hashtable_find(&g_posal_memorymap_internal_ptr->shmmap_ht,
                                                                &shm_mem_map_handle,
                                                                sizeof(shm_mem_map_handle));
+
+   if (NULL == shm_map_hashnode_ptr)
+   {
+      AR_MSG(DBG_ERROR_PRIO,
+             "posal_memorymap: cmd_handler: shm handle 0x%x not found in shmmap hash table",
+             (unsigned int)shm_mem_map_handle);
+      rc = AR_EBADPARAM;
+      goto _bailout_1;
+   }
 
    handle_mem_map_node_ptr = shm_map_hashnode_ptr->shm_node;
 
@@ -1373,10 +1551,8 @@ static ar_result_t memorymap_util_cmd_handler(uint32_t client_token,
          posal_memorymap_region_record_t *cont_phy_regions_ptr =
             (posal_memorymap_region_record_t *)((uint8_t *)found_mem_map_node_ptr + sizeof(posal_memorymap_node_t));
 
-         uint8_t* base_virtual_addr = (uint8_t*) cont_phy_regions_ptr[0].virt_addr_ptr;
-
-         if ((base_virtual_addr + phy_addr_64bits) >
-             (base_virtual_addr + cont_phy_regions_ptr[0].mem_size))
+        uint8_t* base_virtual_addr = (uint8_t*) cont_phy_regions_ptr[0].virt_addr_ptr;
+         if (phy_addr_64bits >= (uint64_t)cont_phy_regions_ptr[0].mem_size)
          {
             AR_MSG(DBG_ERROR_PRIO, "offset %lu is out of bounds", phy_addr_64bits);
 
@@ -1391,7 +1567,7 @@ static ar_result_t memorymap_util_cmd_handler(uint32_t client_token,
          mem_reg_attrib_ptr->base_virt_addr            = cont_phy_regions_ptr[0].virt_addr;
          mem_reg_attrib_ptr->mem_reg_size              = cont_phy_regions_ptr[0].mem_size;
          mem_reg_attrib_ptr->rem_reg_size              =
-               (cont_phy_regions_ptr[0].virt_addr + cont_phy_regions_ptr[0].mem_size) - mem_reg_attrib_ptr->req_virt_adrr;
+               (uint32_t)((uintptr_t)cont_phy_regions_ptr[0].virt_addr_ptr + cont_phy_regions_ptr[0].mem_size) - mem_reg_attrib_ptr->req_virt_adrr;
          virt_addr                                     = mem_reg_attrib_ptr->req_virt_adrr;
       }
       else if ((POSAL_MEMORYMAP_VIRTUAL_ADDR_MAPPING == found_mem_map_node_ptr->mapping_mode) ||
@@ -1470,10 +1646,8 @@ static ar_result_t memorymap_util_cmd_handler(uint32_t client_token,
             (posal_memorymap_region_record_t *)((uint8_t *)found_mem_map_node_ptr + sizeof(posal_memorymap_node_t));
 
 #ifdef POSAL_MMAP_VFIO
-         for (int i = 0; i < found_mem_map_node_ptr->unNumContPhysReg; ++i)
-         {
-            plat_vfio_unmap_mem(&g_pvfio, cont_phys_regions_ptr[i].virt_addr_ptr ,0);
-         }
+         /* Regions are windows into g_vfio_base_va; it is unmapped once at global deinit. */
+         (void)cont_phys_regions_ptr;
 #else
 #ifdef POSAL_MMAP_EXTN
 #else
@@ -1506,6 +1680,12 @@ static ar_result_t memorymap_util_cmd_handler(uint32_t client_token,
       /* update the Global state */
       posal_atomic_subtract((posal_globalstate.nMemRegions), found_mem_map_node_ptr->unNumContPhysReg);
 
+      /* Remove the shm hash node so the shmem_id cannot be looked up after free */
+      spf_hashtable_remove(&g_posal_memorymap_internal_ptr->shmmap_ht,
+                           &found_mem_map_node_ptr->shmem_id,
+                           sizeof(found_mem_map_node_ptr->shmem_id),
+                           NULL);
+
       /* free up the resources */
       posal_memory_aligned_free(found_mem_map_node_ptr);
 
@@ -1524,7 +1704,6 @@ static ar_result_t memorymap_util_cmd_handler(uint32_t client_token,
 /* Unlock the client node */
 _bailout_1:
    posal_mutex_unlock(client_ptr->mClientMutex);
-
    return rc;
 }
 
@@ -1566,6 +1745,14 @@ ar_result_t posal_memorymap_get_mem_map_handle(uint32_t  client_token,
                                                                &unique_shmem_id_24bit,
                                                                sizeof(unique_shmem_id_24bit));
 
+   if (NULL == shm_map_hashnode_ptr)
+   {
+      AR_MSG(DBG_ERROR_PRIO,
+             "posal_memorymap_get_mem_map_handle: shmem id 0x%x not found in hash table",
+             unique_shmem_id_24bit);
+      posal_mutex_unlock(client_ptr->mClientMutex);
+      return AR_EBADPARAM;
+   }
    handle_mem_map_node_ptr = shm_map_hashnode_ptr->shm_node;
 
    /* search and compare with the first physical region record in all the memory mapping nodes of the client. */
@@ -1574,7 +1761,8 @@ ar_result_t posal_memorymap_get_mem_map_handle(uint32_t  client_token,
       if (handle_mem_map_node_ptr->shmem_id == mem_map_node_ptr->shmem_id)
       {
          *shm_mem_map_handle_ptr = (uint32_t)handle_mem_map_node_ptr->shmem_id;
-         return result;
+         posal_mutex_unlock(client_ptr->mClientMutex);
+         return AR_EOK;
       }
 
       /*store current as prev and move current to next */
@@ -1582,5 +1770,6 @@ ar_result_t posal_memorymap_get_mem_map_handle(uint32_t  client_token,
    }
 
    AR_MSG(DBG_ERROR_PRIO, "posal_memorymap_get_mem_map_handle, mem_mapping is not found!");
+   posal_mutex_unlock(client_ptr->mClientMutex);
    return AR_EBADPARAM;
 }
