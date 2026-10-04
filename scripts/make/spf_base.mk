@@ -116,6 +116,7 @@ H2XML_INCLUDES := -I $(abspath $(PROJECT_SOURCE_DIR)/fwk/api/apm/)
 H2XML_INCLUDES += -I $(abspath $(PROJECT_SOURCE_DIR)/fwk/api/ar_utils/)
 H2XML_INCLUDES += -I $(abspath $(PROJECT_SOURCE_DIR)/fwk/api/modules/)
 H2XML_INCLUDES += -I $(abspath $(PROJECT_SOURCE_DIR)/ar_osal/api/)
+H2XML_INCLUDES += -I $(abspath $(PROJECT_SOURCE_DIR)/modules/cmn/common/internal_api/)
 $(shell mkdir -p $(H2XML_OUTPUT))
 
 ifeq ($(LOCAL_SPF_MODULE_KCONFIG),y)
