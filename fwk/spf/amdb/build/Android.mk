@@ -43,6 +43,7 @@ ifeq ($(CONFIG_DYNAMIC_LOADING),y)
         ext/src/amdb_thread.c
 else
     LOCAL_SRC_FILES += \
+        ext/stub/amdb_offload_utils.c \
         core/src/amdb_static_loading.c \
         ext/stub/amdb_thread_stub.c
 endif
