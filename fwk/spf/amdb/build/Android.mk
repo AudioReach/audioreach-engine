@@ -29,15 +29,23 @@ LOCAL_SRC_FILES += \
     core/src/amdb.c \
     core/src/amdb_capi.c \
     core/src/amdb_capi_island.c \
-    core/src/amdb_static_loading.c \
     core/src/amdb_utils.c \
-    core/src/private/amdb_private_utils.c \
-    ext/src/amdb_cmd_handler.c \
-    ext/src/amdb_offload_utils.c \
-    ext/src/amdb_parallel_loader.c \
-    ext/src/amdb_queue.c \
-    ext/src/amdb_resource_voter.c \
-    ext/src/amdb_thread.c
+    core/src/private/amdb_private_utils.c
+
+ifeq ($(CONFIG_DYNAMIC_LOADING),y)
+    LOCAL_SRC_FILES += \
+        ext/src/amdb_dynamic_loading.c \
+        ext/src/amdb_cmd_handler.c \
+        ext/src/amdb_offload_utils.c \
+        ext/src/amdb_parallel_loader.c \
+        ext/src/amdb_queue.c \
+        ext/src/amdb_resource_voter.c \
+        ext/src/amdb_thread.c
+else
+    LOCAL_SRC_FILES += \
+        core/src/amdb_static_loading.c \
+        ext/stub/amdb_thread_stub.c
+endif
 
 LOCAL_CFLAGS += -flto -O3 -Wall -ffixed-x18 -std=c17 -DAMDB_REG_SPF_MODULES
 
