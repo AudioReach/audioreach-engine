@@ -39,17 +39,6 @@ LOCAL_SRC_FILES := \
     circular_buffer/src/spf_circular_buffer_island.c \
     circular_buffer/src/spf_circular_buffer_md_utils.c \
     circular_buffer/src/spf_circular_buffer_utils.c \
-    cmn/src/spf_bufmgr.c \
-    cmn/src/spf_bufmgr_island.c \
-    cmn/src/spf_debug_info_dump.c \
-    cmn/src/spf_hashtable.c \
-    cmn/src/spf_main.c \
-    cmn/src/spf_msg_utils.c \
-    cmn/src/spf_msg_utils_island.c \
-    cmn/src/spf_ref_counter.c \
-    cmn/src/spf_svc_calib.c \
-    cmn/src/spf_svc_utils.c \
-    cmn/src/spf_sys_util.c \
     interleaver/src/spf_interleaver_island.c \
     list/src/spf_list_utils.c \
     list/src/spf_list_utils_island.c \
@@ -60,8 +49,7 @@ LOCAL_SRC_FILES := \
     watchdog_svc/src/spf_watchdog_svc.c
 
 LOCAL_CFLAGS    += -O3 -Wall -ffixed-x18 -g
-LOCAL_CFLAGS    += -DSPF_WATCHDOG_SVC_PERIOD_US=100000 -DUSES_SPF_THREAD_POOL
-
+LOCAL_CFLAGS    += -DSPF_WATCHDOG_SVC_PERIOD_US=100000
 LOCAL_CFLAGS_32 += -mfpu=neon
 LOCAL_CFLAGS_64 += -march=armv8-a+crypto
 
@@ -71,7 +59,8 @@ LOCAL_SHARED_LIBRARIES := \
     libdiag \
     liboss_tinyalsa
 
-LOCAL_HEADER_LIBRARIES := libposal_headers libspf_api libspf_interfaces_headers libapm_headers libamdb_headers libirm_headers libdls_headers
+LOCAL_HEADER_LIBRARIES := libposal_headers libspf_api libspf_interfaces_headers libapm_headers libamdb_headers libirm_headers libdls_headers libspf_utils_cmn_headers
+LOCAL_WHOLE_STATIC_LIBRARIES := libspf_utils_cmn lib_spm_cmn_utils
 LOCAL_STATIC_LIBRARIES := \
     libamdb \
     libapm \
