@@ -7,4 +7,25 @@ config DLS_DATA_LOGGING
            Enable Data Logging using Data Logging Service (DLS). DLS service is used on
            platform where DIAG is not supported.
 
+config POSAL_MMAP_VFIO
+        bool "Enable VFIO-based memory mapping in POSAL."
+        default n
+        help
+           Enable VFIO device mapping support in posal_memorymap.
+
+config VFIO_DEV_NAME
+        string "VFIO device tree node name"
+        depends on POSAL_MMAP_VFIO
+        help
+           Device tree node name of the VFIO audio device used for
+           memory mapping. Must be set per target.
+
+config VFIO_DEV_BASE_PA
+        hex "VFIO device base physical address"
+        depends on POSAL_MMAP_VFIO
+        help
+           Base physical address of the VFIO device region. Must match
+           the device name prefix configured in VFIO_DEV_NAME. Must be
+           set per target.
+
 endmenu
