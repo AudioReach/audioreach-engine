@@ -50,6 +50,7 @@ set (lib_srcs_list
      ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_${TGT_SPECIFIC_FOLDER}_signal.c
      ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_${TGT_SPECIFIC_FOLDER}_stubs.c
      ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_${TGT_SPECIFIC_FOLDER}_thread.c
+     ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_memory_heap.c
     )
 
 if(ARSPF_WIN_PORTING) #platform windows
