@@ -33,6 +33,11 @@ set (lib_flgs_list
      -Wno-address-of-packed-member
     )
 
+# Add the compiler definitions
+set(lib_defs_list
+    USES_SPF_THREAD_POOL
+    )
+
 #Call spf_build_static_library to generate the static library
 spf_build_static_library(spf_utils
                          "${lib_incs_list}"
