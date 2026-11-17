@@ -48,4 +48,12 @@ config HISTORY_BUFFER
         tristate "Enable HISTORY_BUFFER Library"
         default y
 
+config IPC_TX
+        tristate "Enable IPC_TX Library"
+        default n
+
+config IPC_RX
+        tristate "Enable IPC_RX Library"
+        default n
+
 endmenu
