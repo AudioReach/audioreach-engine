@@ -78,7 +78,7 @@ else()
 endif()
 
 if (CONFIG_DLS_DATA_LOGGING)
-   set (lib_defs_list
+   list (APPEND lib_defs_list
       DLS_DATA_LOGGING
    )
 endif()
