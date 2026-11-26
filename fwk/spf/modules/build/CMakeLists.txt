@@ -1,9 +1,6 @@
 #[[
    @file CMakeLists.txt
-
    @brief
-
-
 ]]
 cmake_minimum_required(VERSION 3.10)
 
@@ -29,3 +26,5 @@ add_subdirectory(../sh_mem_pull_push_mode/build sh_mem_pull_push_mode)
 add_subdirectory(../sync_module/build sync_module)
 add_subdirectory(../priority_sync/build priority_sync)
 add_subdirectory(../spr/build spr)
+add_subdirectory(../ipc_tx/build ipc_tx)
+add_subdirectory(../ipc_rx/build ipc_rx)
