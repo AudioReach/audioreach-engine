@@ -940,6 +940,14 @@ ar_result_t posal_memorymap_unmap_all(uint32_t client_token)
    posal_memorymap_hashnode_t *memorymap_hashnode_ptr =
       (posal_memorymap_hashnode_t *)spf_hashtable_find(&g_posal_memorymap_internal_ptr->memmap_ht, &client_token, sizeof(client_token));
 
+   if (NULL == memorymap_hashnode_ptr)
+   {
+      AR_MSG(DBG_ERROR_PRIO,
+             "posal_memorymap: cmd_handler: client token 0x%x not found in hash table",
+             (unsigned int)client_token);
+      return AR_EHANDLE;
+   }
+
    posal_memorymap_client_t *client_ptr = memorymap_hashnode_ptr->client_ptr;
 
    /* lock the access of the list */
@@ -1155,6 +1163,14 @@ static ar_result_t memorymap_util_find_client(uint32_t client_token)
    posal_memorymap_hashnode_t *memorymap_hashnode_ptr =
       (posal_memorymap_hashnode_t *)spf_hashtable_find(&g_posal_memorymap_internal_ptr->memmap_ht, &client_token, sizeof(client_token));
 
+   if (NULL == memorymap_hashnode_ptr)
+   {
+      AR_MSG(DBG_ERROR_PRIO,
+             "posal_memorymap: client token 0x%x not found in hash table",
+             (unsigned int)client_token);
+      return AR_EHANDLE;
+   }
+
    posal_memorymap_client_t *found_client_ptr = memorymap_hashnode_ptr->client_ptr;
 
    /* enter the lock */
@@ -1212,6 +1228,14 @@ static void memorymap_util_add_mem_map_node_to_client(uint32_t client_token, pos
    posal_memorymap_hashnode_t *memorymap_hashnode_ptr =
       (posal_memorymap_hashnode_t *)spf_hashtable_find(&g_posal_memorymap_internal_ptr->memmap_ht, &client_token, sizeof(client_token));
 
+   if (NULL == memorymap_hashnode_ptr)
+   {
+      AR_MSG(DBG_ERROR_PRIO,
+             "posal_memorymap: add_mem_map_node: client token 0x%x not found in hash table",
+             (unsigned int)client_token);
+      return;
+   }
+
    posal_memorymap_client_t *c_ptr = memorymap_hashnode_ptr->client_ptr;
 
    /* add this node list of regions to the client */
@@ -1235,12 +1259,18 @@ static ar_result_t memorymap_util_cmd_handler(uint32_t client_token,
 
    /* no lock to access the Client, since the assumption is ideally client register once and does not unregister.
     * Even if it unregister, Client must call unregister after ensuring all its dynamic services have exit. */
-   if (AR_EOK != (rc = memorymap_util_find_client(client_token)) || (0 == shm_mem_map_handle))
+   if (AR_EOK != (rc = memorymap_util_find_client(client_token)))
    {
 #ifdef DEBUG_POSAL_MEMORYMAP
       AR_MSG(DBG_HIGH_PRIO, "memorymap_util_cmd_handler failed. Invalid input params.");
 #endif
       return rc;
+   }
+
+   if (0 == shm_mem_map_handle)
+   {
+      AR_MSG(DBG_ERROR_PRIO, "posal_memorymap: cmd_handler: shm_mem_map_handle is 0, invalid");
+      return AR_EBADPARAM;
    }
 
    posal_memorymap_hashnode_t *memorymap_hashnode_ptr =
@@ -1398,6 +1428,7 @@ static ar_result_t memorymap_util_cmd_handler(uint32_t client_token,
       if (NULL == mra_struct_ptr->req_virt_addr)
       {
          rc = AR_EBADPARAM;
+         AR_MSG(DBG_ERROR_PRIO, "virtual address not found");
          goto _bailout_1;
       }
 
@@ -1513,6 +1544,14 @@ ar_result_t posal_memorymap_get_mem_map_handle(uint32_t  client_token,
 
    posal_memorymap_hashnode_t *memorymap_hashnode_ptr =
       (posal_memorymap_hashnode_t *)spf_hashtable_find(&g_posal_memorymap_internal_ptr->memmap_ht, &client_token, sizeof(client_token));
+
+   if (NULL == memorymap_hashnode_ptr)
+   {
+      AR_MSG(DBG_ERROR_PRIO,
+             "posal_memorymap_get_mem_map_handle: client token 0x%x not found in hash table",
+             (unsigned int)client_token);
+      return AR_EHANDLE;
+   }
 
    posal_memorymap_client_t *client_ptr = memorymap_hashnode_ptr->client_ptr;
 
