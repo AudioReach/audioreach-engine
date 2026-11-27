@@ -9,7 +9,9 @@ LOCAL_EXPORT_C_INCLUDE_DIRS := \
     $(LOCAL_PATH)/ext/dm_ext/inc \
     $(LOCAL_PATH)/ext/global_shmem_msg/inc \
     $(LOCAL_PATH)/ext/island_exit/inc \
+    $(LOCAL_PATH)/ext/ipc_fwk_ext/inc \
     $(LOCAL_PATH)/ext/metadata/inc \
+    $(LOCAL_PATH)/ext/mod_buf_access_ext/inc \
     $(LOCAL_PATH)/ext/module_bypass/inc \
     $(LOCAL_PATH)/ext/path_delay/inc \
     $(LOCAL_PATH)/ext/pcm_fwk_ext/inc \
@@ -43,7 +45,9 @@ LOCAL_C_INCLUDES := \
     $(LOCAL_PATH)/ext/dm_ext/inc \
     $(LOCAL_PATH)/ext/global_shmem_msg/inc \
     $(LOCAL_PATH)/ext/island_exit/inc \
+    $(LOCAL_PATH)/ext/ipc_fwk_ext/inc \
     $(LOCAL_PATH)/ext/metadata/inc \
+    $(LOCAL_PATH)/ext/mod_buf_access_ext/inc \
     $(LOCAL_PATH)/ext/module_bypass/inc \
     $(LOCAL_PATH)/ext/path_delay/inc \
     $(LOCAL_PATH)/ext/pcm_fwk_ext/inc \
@@ -92,8 +96,11 @@ LOCAL_SRC_FILES := \
     ext/global_shmem_msg/src/gen_topo_global_shmem_msg.c \
     ext/island_exit/src/gen_topo_capi_metadata_exit_island.c \
     ext/island_exit/src/gen_topo_metadata_exit_island.c \
+    ext/ipc_fwk_ext/src/gen_topo_ipc_fwk_ext.c \
     ext/metadata/src/gen_topo_metadata.c \
     ext/metadata/src/gen_topo_metadata_island.c \
+    ext/mod_buf_access_ext/src/gen_topo_mod_buf_access_ext.c \
+    ext/mod_buf_access_ext/src/gen_topo_mod_buf_access_ext_island.c \
     ext/module_bypass/src/gen_topo_module_bypass.c \
     ext/path_delay/src/gen_topo_path_delay.c \
     ext/pcm_fwk_ext/src/gen_topo_pcm_fwk_ext.c \
