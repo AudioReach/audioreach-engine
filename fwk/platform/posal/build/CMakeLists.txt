@@ -84,6 +84,14 @@ if (CONFIG_DLS_DATA_LOGGING)
    )
 endif()
 
+if (CONFIG_POSAL_MMAP_VFIO)
+   list (APPEND lib_defs_list
+      POSAL_MMAP_VFIO
+      VFIO_DEV_NAME="${CONFIG_VFIO_DEV_NAME}"
+      VFIO_DEV_BASE_PA=${CONFIG_VFIO_DEV_BASE_PA}ULL
+   )
+endif()
+
 #Set the libraries to link with the target
 if(ARSPF_WIN_PORTING)
    set (lib_link_libs_list
