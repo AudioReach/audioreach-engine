@@ -841,7 +841,7 @@ ar_result_t pt_cntr_handle_module_buffer_access_event(gen_topo_t        *topo_pt
          input_port_ptr->common.flags.supports_buffer_reuse_extn =
             is_enable ? GEN_TOPO_MODULE_INPUT_BUF_ACCESS : GEN_TOPO_MODULE_BUF_ACCESS_INVALID;
 
-         module_ptr->buffer_mgr_cb_handle = (TRUE == is_enable) ? ip_cb_info_ptr->buffer_mgr_cb_handle : NULL;
+         module_ptr->buffer_mgr_cb_handle = (TRUE == is_enable) ? ip_cb_info_ptr->buffer_mgr_cb_handle : 0;
          module_ptr->get_input_buf_fn     = (TRUE == is_enable) ? ip_cb_info_ptr->get_input_buf_fn : NULL;
       }
       else
@@ -853,7 +853,7 @@ ar_result_t pt_cntr_handle_module_buffer_access_event(gen_topo_t        *topo_pt
       output_port_ptr->common.flags.supports_buffer_reuse_extn =
          (TRUE == is_enable) ? GEN_TOPO_MODULE_OUTPUT_BUF_ACCESS : GEN_TOPO_MODULE_BUF_ACCESS_INVALID;
 
-      module_ptr->buffer_mgr_cb_handle = (TRUE == is_enable) ? op_cb_info_ptr->buffer_mgr_cb_handle : NULL;
+      module_ptr->buffer_mgr_cb_handle = (TRUE == is_enable) ? op_cb_info_ptr->buffer_mgr_cb_handle : 0;
       module_ptr->return_output_buf_fn = (TRUE == is_enable) ? op_cb_info_ptr->return_output_buf_fn : NULL;
    }
    }
@@ -868,7 +868,7 @@ ar_result_t pt_cntr_handle_module_buffer_access_event(gen_topo_t        *topo_pt
          input_port_ptr->common.flags.supports_buffer_reuse_extn =
             is_enable ? GEN_TOPO_MODULE_INPUT_BUF_ACCESS : GEN_TOPO_MODULE_BUF_ACCESS_INVALID;
 
-         module_ptr->buffer_mgr_cb_handle = (TRUE == is_enable) ? cfg_ptr->buffer_mgr_cb_handle : NULL;
+         module_ptr->buffer_mgr_cb_handle = (TRUE == is_enable) ? cfg_ptr->buffer_mgr_cb_handle : 0;
 
          module_ptr->get_input_buf_fn =
                   (intf_extn_get_module_input_buf_func_t)((TRUE == is_enable) ? cfg_ptr->get_port_buf_fn : NULL);
@@ -882,7 +882,7 @@ ar_result_t pt_cntr_handle_module_buffer_access_event(gen_topo_t        *topo_pt
          output_port_ptr->common.flags.supports_buffer_reuse_extn =
             (TRUE == is_enable) ? GEN_TOPO_MODULE_OUTPUT_BUF_ACCESS : GEN_TOPO_MODULE_BUF_ACCESS_INVALID;
 
-         module_ptr->buffer_mgr_cb_handle = (TRUE == is_enable) ? cfg_ptr->buffer_mgr_cb_handle : NULL;
+         module_ptr->buffer_mgr_cb_handle = (TRUE == is_enable) ? cfg_ptr->buffer_mgr_cb_handle : 0;
 
          module_ptr->return_output_buf_fn = (intf_extn_return_module_output_buf_func_t)((TRUE == is_enable) ? cfg_ptr->return_port_buf_fn : NULL);
 

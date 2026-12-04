@@ -1595,7 +1595,7 @@ ar_result_t gen_cntr_output_bufQ_trigger(cu_base_t *base_ptr, uint32_t channel_b
 
       if (ipc_ext_out_port_ptr->cu.bit_mask & channel_status)
       {
-         TRY(result, cu_ipc_port_ext_out_on_data_trigger(base_ptr, (gu_ext_out_port_t *)ipc_ext_out_port_ptr, NULL));
+         TRY(result, cu_ipc_port_ext_out_on_data_trigger(base_ptr, (gu_ext_out_port_t *)ipc_ext_out_port_ptr, 0));
       }
    }
 
@@ -1737,7 +1737,7 @@ ar_result_t gen_cntr_input_dataQ_trigger(cu_base_t *base_ptr, uint32_t channel_b
 
       if (ipc_ext_in_port_ptr->cu.bit_mask & channel_status)
       {
-         cu_ipc_port_ext_in_on_data_trigger(base_ptr, (gu_ext_in_port_t *)ipc_ext_in_port_ptr, NULL);
+         cu_ipc_port_ext_in_on_data_trigger(base_ptr, (gu_ext_in_port_t *)ipc_ext_in_port_ptr, 0);
       }
    }
 

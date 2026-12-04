@@ -890,7 +890,7 @@ ar_result_t cu_poll_and_setup_ipc_input_port_buffer(cu_base_t                   
       }
 
       /** Pops buffer from the queue and sets on the IPC module. */
-      result = cu_ipc_port_ext_in_on_data_trigger(base_ptr, ipc_ext_in_port_ptr, NULL);
+      result = cu_ipc_port_ext_in_on_data_trigger(base_ptr, ipc_ext_in_port_ptr, 0);
 
       if (AR_DID_FAIL(result))
       {
@@ -1004,7 +1004,7 @@ ar_result_t cu_poll_and_setup_ipc_output_port_buffer(cu_base_t                  
    }
 
    /** Pops buffer from the queue and sets on the IPC module. */
-   result = cu_ipc_port_ext_out_on_data_trigger(base_ptr, ipc_ext_out_port_ptr, NULL);
+   result = cu_ipc_port_ext_out_on_data_trigger(base_ptr, ipc_ext_out_port_ptr, 0);
 
    if (AR_DID_FAIL(result))
    {

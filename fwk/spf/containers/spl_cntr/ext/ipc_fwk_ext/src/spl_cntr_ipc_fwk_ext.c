@@ -52,7 +52,7 @@ ar_result_t spl_cntr_ipc_input_data_q_trigger(cu_base_t *base_ptr, uint32_t chan
 #endif
 
    // Pop the input data message.
-   TRY(result, cu_ipc_port_ext_in_on_data_trigger(base_ptr, &ipc_ext_in_port_ptr->gu, NULL));
+   TRY(result, cu_ipc_port_ext_in_on_data_trigger(base_ptr, &ipc_ext_in_port_ptr->gu, 0));
 
    TRY(result, spl_cntr_check_and_process_audio(me_ptr, ipc_ext_in_port_ptr->cu.bit_mask));
 
@@ -105,7 +105,7 @@ ar_result_t spl_cntr_ipc_output_data_q_trigger(cu_base_t *base_ptr, uint32_t cha
                 ipc_ext_out_port_ptr->cu.bit_mask);
 #endif
 
-   TRY(result, cu_ipc_port_ext_out_on_data_trigger(base_ptr, &ipc_ext_out_port_ptr->gu, NULL));
+   TRY(result, cu_ipc_port_ext_out_on_data_trigger(base_ptr, &ipc_ext_out_port_ptr->gu, 0));
 
    TRY(result, spl_cntr_check_and_process_audio(me_ptr, ipc_ext_out_port_ptr->cu.bit_mask));
 

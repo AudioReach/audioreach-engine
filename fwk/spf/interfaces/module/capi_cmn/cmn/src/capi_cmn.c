@@ -1821,12 +1821,12 @@ capi_err_t capi_cmn_intf_extn_event_module_input_buffer_reuse(uint32_t          
                                                               intf_extn_get_module_input_buf_func_t get_input_buf_fn)
 {
    capi_err_t result = CAPI_EOK;
-   if ((NULL == cb_info_ptr->event_cb) || (NULL == buffer_mgr_cb_handle) || (NULL == get_input_buf_fn))
+   if ((NULL == cb_info_ptr->event_cb) || (0 == buffer_mgr_cb_handle) || (NULL == get_input_buf_fn))
    {
       CAPI_CMN_MSG(log_id,
                    DBG_ERROR_PRIO,
                    "Event callback is not set:%lu or event payload is NULL: (cb_handle:%lu, cb_fn: %lu)",
-                   (NULL == cb_info_ptr),
+                   (0 == cb_info_ptr),
                    (NULL == buffer_mgr_cb_handle),
                    (NULL == get_input_buf_fn));
       return CAPI_EBADPARAM;
@@ -1892,12 +1892,12 @@ capi_err_t capi_cmn_intf_extn_event_module_output_buffer_reuse(
    intf_extn_return_module_output_buf_func_t return_output_buf_fn)
 {
    capi_err_t result = CAPI_EOK;
-   if ((NULL == cb_info_ptr->event_cb) || (NULL == buffer_mgr_cb_handle) || (NULL == return_output_buf_fn))
+   if ((NULL == cb_info_ptr->event_cb) || (0 == buffer_mgr_cb_handle) || (NULL == return_output_buf_fn))
    {
       CAPI_CMN_MSG(log_id,
                    DBG_ERROR_PRIO,
                    "Event callback is not set:%lu or event payload is NULL: (cb_handle:%lu, cb_fn: %lu)",
-                   (NULL == cb_info_ptr),
+                   (0 == cb_info_ptr),
                    (NULL == buffer_mgr_cb_handle),
                    (NULL == return_output_buf_fn));
       return CAPI_EBADPARAM;
@@ -1962,12 +1962,12 @@ capi_err_t capi_cmn_intf_extn_event_module_port_buffer_reuse_v2(
    intf_extn_event_id_module_buffer_access_enable_v2_t *cfg_ptr)
 {
    capi_err_t result = CAPI_EOK;
-   if ((NULL == cb_info_ptr->event_cb) || (NULL == cfg_ptr->buffer_mgr_cb_handle) || (NULL == cfg_ptr))
+   if ((NULL == cb_info_ptr->event_cb) || (0 == cfg_ptr->buffer_mgr_cb_handle) || (NULL == cfg_ptr))
    {
       CAPI_CMN_MSG(log_id,
                    DBG_ERROR_PRIO,
                    "Event callback is not set:%lu or event payload is NULL: (cb_handle:%lu, cfg_ptr: %lu)",
-                   (NULL == cb_info_ptr),
+                   (0 == cb_info_ptr),
                    (NULL == cfg_ptr->buffer_mgr_cb_handle),
                    (NULL == cfg_ptr));
       return CAPI_EBADPARAM;
