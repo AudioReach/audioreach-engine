@@ -10,6 +10,7 @@ LOCAL_EXPORT_C_INCLUDE_DIRS := \
     $(LOCAL_PATH)/ext/bt_codec_fwk_ext/inc \
     $(LOCAL_PATH)/ext/cmn_sh_mem/inc \
     $(LOCAL_PATH)/ext/err_check/inc \
+    $(LOCAL_PATH)/ext/ipc_fwk_ext/inc \
     $(LOCAL_PATH)/ext/metadata/inc \
     $(LOCAL_PATH)/ext/offload/inc \
     $(LOCAL_PATH)/ext/pass_thru_cntr/inc \
@@ -45,6 +46,7 @@ LOCAL_C_INCLUDES := \
     $(LOCAL_PATH)/ext/bt_codec_fwk_ext/inc \
     $(LOCAL_PATH)/ext/cmn_sh_mem/inc \
     $(LOCAL_PATH)/ext/err_check/inc \
+    $(LOCAL_PATH)/ext/ipc_fwk_ext/inc \
     $(LOCAL_PATH)/ext/metadata/inc \
     $(LOCAL_PATH)/ext/offload/inc \
     $(LOCAL_PATH)/ext/pass_thru_cntr/inc \
@@ -86,6 +88,7 @@ LOCAL_SRC_FILES := \
     ext/cmn_sh_mem/src/gen_cntr_cmn_sh_mem.c \
     ext/err_check/stub_src/gen_cntr_err_check.c \
     ext/err_check/stub_src/gen_cntr_err_handler.c \
+    ext/ipc_fwk_ext/src/gen_cntr_ipc_fwk_ext.c \
     ext/metadata/src/gen_cntr_metadata_island.c \
     ext/metadata/src/gen_cntr_metadata.c \
     ext/offload/src/gen_cntr_offload_utils.c \

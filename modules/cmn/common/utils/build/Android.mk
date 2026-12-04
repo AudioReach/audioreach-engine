@@ -34,7 +34,9 @@ LOCAL_SRC_FILES := \
     src/exp10.c \
     src/log10.c \
     src/apiir_df1_opt.c \
-    src/mathlib.c
+    src/mathlib.c \
+    src/converter_state.c \
+    src/convert_linear.c
 
 LOCAL_CFLAGS    += -O3 -Wall
 

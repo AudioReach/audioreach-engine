@@ -5,6 +5,7 @@ LOCAL_MODULE := libposal_headers
 LOCAL_EXPORT_C_INCLUDE_DIRS := \
     $(LOCAL_PATH)/inc/linux \
     $(LOCAL_PATH)/inc/linux/stringl \
+    $(LOCAL_PATH)/inc/linux/comdef \
     $(LOCAL_PATH)/inc
 LOCAL_VENDOR_MODULE := true
 include $(BUILD_HEADER_LIBRARY)
@@ -17,6 +18,7 @@ LOCAL_VENDOR_MODULE := true
 LOCAL_C_INCLUDES := \
     $(LOCAL_PATH)/inc/linux \
     $(LOCAL_PATH)/inc/linux/stringl \
+    $(LOCAL_PATH)/inc/linux/comdef \
     $(LOCAL_PATH)/inc \
     $(LOCAL_PATH)/inc/private \
     $(LOCAL_PATH)/inc/generic \
@@ -49,6 +51,7 @@ LOCAL_SRC_FILES := \
     src/linux/posal_linux_thread.c \
     src/linux/posal_mem_prof.c \
     src/linux/posal_memory.c \
+    src/linux/posal_memory_heap.c \
     src/linux/posal_memory_island.c \
     src/linux/posal_memory_stats.c \
     src/linux/posal_memorymap.c \
