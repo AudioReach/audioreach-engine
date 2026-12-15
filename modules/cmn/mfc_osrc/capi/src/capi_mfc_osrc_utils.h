@@ -139,8 +139,8 @@ typedef struct capi_mfc_osrc_t
    capi_heap_id_t                         heap_info;
    capi_media_fmt_v2_t                    in_media_fmt[CAPI_MFC_OSRC_MAX_IN_PORTS];
    capi_media_fmt_v2_t                    out_media_fmt[CAPI_MFC_OSRC_MAX_OUT_PORTS];
-   fwk_extn_pcm_param_id_media_fmt_extn_t extn_in_media_fmt[CAPI_MFC_OSRC_MAX_IN_PORTS]; //TODO: check and clean
-   fwk_extn_pcm_param_id_media_fmt_extn_t extn_out_media_fmt[CAPI_MFC_OSRC_MAX_OUT_PORTS]; //TODO: check and clean
+   fwk_extn_pcm_param_id_media_fmt_extn_t extn_in_media_fmt[CAPI_MFC_OSRC_MAX_IN_PORTS]; 
+   fwk_extn_pcm_param_id_media_fmt_extn_t extn_out_media_fmt[CAPI_MFC_OSRC_MAX_OUT_PORTS]; 
    capi_buf_t                             scratch_buf_1[CAPI_MFC_OSRC_MAX_OUT_PORTS];
    capi_buf_t                             scratch_buf_2[CAPI_MFC_OSRC_MAX_OUT_PORTS];
    capi_pc_configured_mf_t                configured_media_fmt[CAPI_MFC_OSRC_MAX_OUT_PORTS];

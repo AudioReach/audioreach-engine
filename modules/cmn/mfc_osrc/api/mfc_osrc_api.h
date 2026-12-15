@@ -54,7 +54,7 @@
                          those settings (accepted for backward compatibility
                          but IIR/HW fields are ignored). \n
                          This parameter has no equivalent in MODULE_ID_MFC.}
-    @h2xmlp_toolPolicy  {Calibration; RTC} */ //TODO: keep RTC_get and check tool policy; ask aditya/patrick
+    @h2xmlp_toolPolicy  {Calibration; RTC} */
 
 #include "spf_begin_pack.h"
 struct param_id_mfc_osrc_resampler_cfg_t

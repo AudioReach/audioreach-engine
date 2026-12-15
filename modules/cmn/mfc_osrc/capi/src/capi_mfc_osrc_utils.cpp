@@ -1320,7 +1320,7 @@ capi_err_t capi_mfc_osrc_process_set_properties(capi_mfc_osrc_t *me_ptr, capi_pr
 
          default:
          {  
-         #if MFC_OSRC_DEBUG
+         #ifdef MFC_OSRC_DEBUG
             CNV_MSG(me_ptr->miid,
                     DBG_HIGH_PRIO,
                     "Set property id %#x. Not supported.",
@@ -1433,7 +1433,7 @@ capi_err_t capi_mfc_osrc_process_get_properties(capi_mfc_osrc_t *    me_ptr,
                      break;
                   }
                }
-               #if MFC_OSRC_DEBUG
+               #ifdef MFC_OSRC_DEBUG
                AR_MSG(DBG_HIGH_PRIO,
                       "CAPI_INTERFACE_EXTENSIONS intf_ext = 0x%lx, is_supported = %d",
                       curr_intf_extn_desc_ptr->id,
@@ -1485,7 +1485,7 @@ capi_err_t capi_mfc_osrc_process_get_properties(capi_mfc_osrc_t *    me_ptr,
          }
       }
 
-      #if MFC_OSRC_DEBUG
+      #ifdef MFC_OSRC_DEBUG
       if (CAPI_FAILED(capi_result))
       {
          AR_MSG(DBG_HIGH_PRIO,
