@@ -1,9 +1,6 @@
 #[[
    @file CMakeLists.txt
-
    @brief
-
-
 ]]
 cmake_minimum_required(VERSION 3.10)
 
@@ -24,6 +21,7 @@ include_directories(
                     ../ext/peer_cntr/inc
                     ../ext/offload/inc
                     ../ext/metadata/inc
+                    ../ext/ipc_fwk_ext/inc
                    )
 
 #Add the sub directories

@@ -50,6 +50,7 @@ set (lib_srcs_list
      ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_${TGT_SPECIFIC_FOLDER}_signal.c
      ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_${TGT_SPECIFIC_FOLDER}_stubs.c
      ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_${TGT_SPECIFIC_FOLDER}_thread.c
+     ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_memory_heap.c
     )
 
 if(ARSPF_WIN_PORTING) #platform windows
@@ -58,19 +59,11 @@ if(ARSPF_WIN_PORTING) #platform windows
       #${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_timer_timerqueue.c
       #${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_timer_waitable_timers.c
    )
-elseif(CONFIG_ARCH_ZEPHYR)
-   list (APPEND lib_srcs_list
-      ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_condvar.c
-      ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_timer.c
-      ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_time.c
-      #posal_rtld is not supported in zephyr.
-   )
 else() # for QNX & LRH
    list (APPEND lib_srcs_list
       ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_condvar.c
       ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_timer.c
       ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_rtld.c
-      ${LIB_ROOT}/src/${TGT_SPECIFIC_FOLDER}/posal_time.c
    )
 endif()
 
@@ -86,14 +79,16 @@ else()
 endif()
 
 if (CONFIG_DLS_DATA_LOGGING)
-   set (lib_defs_list
+   list (APPEND lib_defs_list
       DLS_DATA_LOGGING
    )
 endif()
 
-if (CONFIG_POSAL_MMAP_NO_MMU)
+if (CONFIG_POSAL_MMAP_VFIO)
    list (APPEND lib_defs_list
-      POSAL_MMAP_NO_MMU
+      POSAL_MMAP_VFIO
+      VFIO_DEV_NAME="${CONFIG_VFIO_DEV_NAME}"
+      VFIO_DEV_BASE_PA=${CONFIG_VFIO_DEV_BASE_PA}ULL
    )
 endif()
 
@@ -101,10 +96,6 @@ endif()
 if(ARSPF_WIN_PORTING)
    set (lib_link_libs_list
       winmm.lib
-   )
-elseif(CONFIG_ARCH_ZEPHYR)
-   set (lib_link_libs_list
-      zephyr_interface
    )
 else()
    set (lib_link_libs_list

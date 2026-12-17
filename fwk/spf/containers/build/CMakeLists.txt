@@ -1,9 +1,6 @@
 #[[
    @file CMakeLists.txt
-
    @brief
-
-
 ]]
 cmake_minimum_required(VERSION 3.10)
 
@@ -20,6 +17,7 @@ include_directories(
                     ../cmn/container_utils/ext/soft_timer_fwk_ext/inc
                     ../cmn/container_utils/ext/global_shmem_msg/inc
                     ../cmn/container_utils/ext/voice/inc
+                    ../cmn/container_utils/ext/ipc_fwk_ext/inc
                     ../cmn/graph_utils/inc
                     ../cmn/icb/inc
                     ../cmn/topologies/gen_topo/core/inc
@@ -39,6 +37,8 @@ include_directories(
                     ../cmn/topologies/gen_topo/ext/global_shmem_msg/inc
                     ../cmn/topologies/gen_topo/ext/thin_topo/inc
                     ../cmn/topologies/gen_topo/ext/thin_topo/src
+                    ../cmn/topologies/gen_topo/ext/ipc_fwk_ext/inc
+                    ../cmn/topologies/gen_topo/ext/mod_buf_access_ext/inc
                     ../cmn/topologies/spl_topo/core/inc
                     ../cmn/topologies/spl_topo/ext/dm_fwk_ext/inc
                     ../cmn/topologies/spl_topo/ext/mimo_proc_state_intf_ext/inc
@@ -50,15 +50,6 @@ include_directories(
                     ../olc/inc
                     ../spl_cntr/inc
                    )
-
-#[[
-   Define USES_THIN_TOPO for:
-   1. Libraries compiled statically and linked later to spf target.
-   2. Modules compiled directly as part of spf target
-      (e.g. wr_sh_mem_ep, rd_sh_mem_ep)
-]]
-add_compile_definitions(USES_THIN_TOPO)
-target_compile_definitions(spf PUBLIC USES_THIN_TOPO)
 
 #Add the sub directories
 add_subdirectory(../cmn/build cmn)

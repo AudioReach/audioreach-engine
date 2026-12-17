@@ -9,6 +9,7 @@ LOCAL_EXPORT_C_INCLUDE_DIRS := \
     $(LOCAL_PATH)/ext/ctrl_port/inc \
     $(LOCAL_PATH)/ext/duty_cycle/inc \
     $(LOCAL_PATH)/ext/global_shmem_msg/inc \
+    $(LOCAL_PATH)/ext/ipc_fwk_ext/inc \
     $(LOCAL_PATH)/ext/island_exit/inc \
     $(LOCAL_PATH)/ext/offload/inc \
     $(LOCAL_PATH)/ext/path_delay/inc \
@@ -33,6 +34,7 @@ LOCAL_C_INCLUDES := \
     $(LOCAL_PATH)/ext/ctrl_port/src \
     $(LOCAL_PATH)/ext/duty_cycle/inc \
     $(LOCAL_PATH)/ext/global_shmem_msg/inc \
+    $(LOCAL_PATH)/ext/ipc_fwk_ext/inc \
     $(LOCAL_PATH)/ext/island_exit/inc \
     $(LOCAL_PATH)/ext/offload/inc \
     $(LOCAL_PATH)/ext/path_delay/inc \
@@ -58,6 +60,7 @@ LOCAL_SRC_FILES := \
     core/src/cu_utils_qsh_audio_island.c \
     ext/duty_cycle/src/cu_duty_cycle.c \
     ext/global_shmem_msg/src/cu_global_shmem_msg.c \
+    ext/ipc_fwk_ext/src/cu_ipc_fwk_ext.c \
     ext/island_exit/src/cu_ctrl_port_exit_island.c \
     ext/offload/src/cu_offload_util.c \
     ext/path_delay/src/cu_path_delay.c \

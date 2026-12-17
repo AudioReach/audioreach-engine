@@ -1,15 +1,15 @@
 #[[
    @file CMakeLists.txt
-
    @brief
-
-
 ]]
 cmake_minimum_required(VERSION 3.10)
 
 #Add the source files
 set (lib_srcs_list
-     ${LIB_ROOT}/stub_src/apm_offload_utils.c
+     ${LIB_ROOT}/src/apm_offload_memmap_handler.c
+     ${LIB_ROOT}/src/apm_offload_memmap_utils_v2.c
+     ${LIB_ROOT}/src/apm_offload_memmap_utils.c
+     ${LIB_ROOT}/src/apm_offload_utils.c
     )
 
 #Call spf_build_static_library to generate the static library

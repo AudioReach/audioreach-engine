@@ -180,7 +180,7 @@ static capi_err_t capi_gain_set_param(capi_t *                _pif,
             param_id_module_enable_t *codec_gain_enable_ptr = (param_id_module_enable_t *)(params_ptr->data_ptr);
             me_ptr->lib_config.enable                       = codec_gain_enable_ptr->enable;
             capi_result |= capi_gain_raise_process_event(me_ptr);
-            GAIN_MSG(me_ptr->miid, DBG_HIGH_PRIO, "PARAM_ID_MODULE_ENABLE, %lu", me_ptr->lib_config.enable);
+            GAIN_MSG(me_ptr->miid, DBG_HIGH_PRIO, "PARAM_ID_MODULE_ENABLE, %u", me_ptr->lib_config.enable);
          }
          else
          {

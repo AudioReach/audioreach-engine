@@ -52,11 +52,11 @@ static inline uint32_t posal_signal_get_target_inline(posal_linux_signal_t *p_si
 
 static void posal_queue_mutex_lock(posal_queue_internal_t *queue_ptr)
 {
-   posal_mutex_lock_inline(queue_ptr->queue_mutex);
+   posal_mutex_lock_inline(&queue_ptr->queue_mutex);
 }
 
 static void posal_queue_mutex_unlock(posal_queue_internal_t *queue_ptr)
 {
-   posal_mutex_unlock_inline(queue_ptr->queue_mutex);
+   posal_mutex_unlock_inline(&queue_ptr->queue_mutex);
 }
 #endif //#ifndef POSAL_TARGET_I_H

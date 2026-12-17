@@ -313,7 +313,7 @@ capi_err_t capi_gain_process_set_properties(capi_gain_t *me_ptr, capi_proplist_t
       if (CAPI_FAILED(capi_result))
       {
          GAIN_MSG(miid, DBG_HIGH_PRIO,
-                "Set property for %#x failed with opcode %lu",
+                "Set property for %#x failed with opcode %u",
                 prop_array[i].id,
                 capi_result);
       }
@@ -408,7 +408,7 @@ capi_err_t capi_gain_process_get_properties(capi_gain_t *me_ptr, capi_proplist_t
       if (CAPI_FAILED(capi_result))
       {
          GAIN_MSG(miid, DBG_HIGH_PRIO,
-                "Get property for %#x failed with opcode %lu",
+                "Get property for %#x failed with opcode %u",
                 prop_array[i].id,
                 capi_result);
       }

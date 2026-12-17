@@ -16,7 +16,8 @@ LOCAL_EXPORT_C_INCLUDE_DIRS := \
     $(LOCAL_PATH)/module/metadata/api \
     $(LOCAL_PATH)/module/offload/api \
     $(LOCAL_PATH)/module/shared_lib_api/inc \
-    $(LOCAL_PATH)/module/shared_lib_api/inc/generic
+    $(LOCAL_PATH)/module/shared_lib_api/inc/generic \
+    $(LOCAL_PATH)/../../../gpr/api
 
 LOCAL_VENDOR_MODULE := true
 include $(BUILD_HEADER_LIBRARY)
@@ -39,7 +40,9 @@ LOCAL_C_INCLUDES := \
     $(LOCAL_PATH)/module/internal_api/modules_prv/api \
     $(LOCAL_PATH)/module/metadata/api \
     $(LOCAL_PATH)/module/offload/api \
-    $(LOCAL_PATH)/module/shared_lib_api/inc
+    $(LOCAL_PATH)/module/shared_lib_api/inc \
+    $(LOCAL_PATH)/module/shared_lib_api/inc/generic \
+    $(LOCAL_PATH)/../../../gpr/api
 
 LOCAL_SRC_FILES := \
     module/capi_cmn/cmn/src/capi_cmn.c \
