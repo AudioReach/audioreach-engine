@@ -1,9 +1,6 @@
 #[[
    @file CMakeLists.txt
-
    @brief
-
-
 ]]
 cmake_minimum_required(VERSION 3.10)
 
@@ -11,6 +8,7 @@ cmake_minimum_required(VERSION 3.10)
 set (lib_incs_list
      ${LIB_ROOT}/inc
      ${LIB_ROOT}/src
+     ../../../topo_interface/inc
     )
 
 #Add the source files

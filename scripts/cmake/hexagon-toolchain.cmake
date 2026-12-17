@@ -1,7 +1,7 @@
 # VARIABLES:
 #
 # V_ARCH: Hexagon Architecture version number
-# 	Supported Values: v5, v55, v60, v61, v62, v65, v66, v68, v69, v73, v75, v79, v81
+# 	Supported Values: v5, v55, v60, v61, v62, v65, v66
 #
 # HEXAGON_TOOLS_ROOT: Path to Hexagon Toolchain
 #
@@ -25,7 +25,7 @@ if (NOT HEXAGON_TOOLS_ROOT AND CONFIG_HEXAGON_TOOLS_ROOT)
 	set(HEXAGON_TOOLS_ROOT ${CONFIG_HEXAGON_TOOLS_ROOT})
 endif()
 
-if (NOT V_ARCH MATCHES "^(v5|v55|v60|v61|v62|v65|v66|v68|v69|v73|v75|v79|v81)")
+if (NOT V_ARCH MATCHES "^(v5|v55|v60|v61|v62|v65|v66)")
 	message(FATAL_ERROR
 		" Please specify valid Hexagon processor version.\n")
 endif()
@@ -34,10 +34,9 @@ message(STATUS "Preparing Hexagon ${V_ARCH} build with\n\tToolchain: ${CONFIG_HE
 
 set(HEXAGON_SDK_INCLUDES ${HEXAGON_SDK_ROOT}/incs)
 set(HEXAGON_SDK_STDDEF_INCLUDES ${HEXAGON_SDK_ROOT}/incs/stddef)
-set(HEXAGON_SDK_REMOTE_INCLUDES ${HEXAGON_SDK_ROOT}/ipc/fastrpc/remote/ship)
-set(HEXAGON_SDK_RPCMEM_INCLUDES ${HEXAGON_SDK_ROOT}/ipc/fastrpc/rpcmem/inc)
-string(REGEX REPLACE "^v" "" V_ARCH_NUM "${V_ARCH}")
-set(HEXAGON_SDK_QURT_INCLUDES ${HEXAGON_SDK_ROOT}/rtos/qurt/computev${V_ARCH_NUM}/include/qurt)
+set(HEXAGON_SDK_REMOTE_INCLUDES ${HEXAGON_SDK_ROOT}/libs/common/remote/ship/hexagon_Debug_dynamic_toolv81_v65)
+set(HEXAGON_SDK_RPCMEM_INCLUDES ${HEXAGON_SDK_ROOT}/libs/common/rpcmem/hexagon_Debug_dynamic_toolv81_v65/ship)
+set(HEXAGON_SDK_QURT_INCLUDES ${HEXAGON_SDK_ROOT}/rtos/qurt/computev65/include/qurt)
 set(HEXAGON_SDK_AUDIO_INCLUDES ${HEXAGON_SDK_ROOT}/incs/audio)
 set(HEXAGON_LIB_DIR ${HEXAGON_TOOLS_ROOT}/Tools/target/hexagon/lib)
 set(HEXAGON_ISS_DIR ${HEXAGON_TOOLS_ROOT}/Tools/lib/iss)
@@ -65,27 +64,16 @@ set(CMAKE_CXX_COMPILER_ID "Clang")
 set(CMAKE_C_COMPILER_ID "Clang")
 
 set(CROSS_COMPILE "${HEXAGON_TOOLS_ROOT}/Tools/bin/${ARCH}-")
-if(CMAKE_HOST_WIN32)
-    set(CMAKE_C_COMPILER ${CROSS_COMPILE}clang.exe)
-    set(CMAKE_CXX_COMPILER ${CROSS_COMPILE}clang++.exe)
-    set(CMAKE_AR ${CROSS_COMPILE}ar.exe)
-    set(CMAKE_RANLIBR ${CROSS_COMPILE}ranlib.exe)
-    set(CMAKE_NM ${CROSS_COMPILE}nm.exe)
-    set(CMAKE_OBJDUMP ${CROSS_COMPILE}objdump.exe)
-    set(CMAKE_OBJCOPY ${CROSS_COMPILE}objcopy.exe)
-    set(CMAKE_LINK ${CROSS_COMPILE}link.exe)
-    set(CMAKE_STRIP ${CROSS_COMPILE}strip.exe)
-else()
-    set(CMAKE_C_COMPILER ${CROSS_COMPILE}clang)
-    set(CMAKE_CXX_COMPILER ${CROSS_COMPILE}clang++)
-    set(CMAKE_AR ${CROSS_COMPILE}ar)
-    set(CMAKE_RANLIBR ${CROSS_COMPILE}ranlib)
-    set(CMAKE_NM ${CROSS_COMPILE}nm)
-    set(CMAKE_OBJDUMP ${CROSS_COMPILE}objdump)
-    set(CMAKE_OBJCOPY ${CROSS_COMPILE}objcopy)
-    set(CMAKE_LINK ${CROSS_COMPILE}link)
-    set(CMAKE_STRIP ${CROSS_COMPILE}strip)
-endif()
+set(CMAKE_C_COMPILER ${CROSS_COMPILE}clang)
+set(CMAKE_CXX_COMPILER ${CROSS_COMPILE}clang++)
+set(CMAKE_AR ${CROSS_COMPILE}ar)
+set(CMAKE_RANLIBR ${CROSS_COMPILE}ranlib)
+set(CMAKE_NM ${CROSS_COMPILE}nm)
+set(CMAKE_OBJDUMP ${CROSS_COMPILE}objdump)
+set(CMAKE_OBJCOPY ${CROSS_COMPILE}objcopy)
+set(CMAKE_OBJCOPY ${CROSS_COMPILE}objcopy)
+set(CMAKE_LINK ${CROSS_COMPILE}link)
+set(CMAKE_STRIP ${CROSS_COMPILE}strip)
 
 set(CMAKE_FIND_ROOT_PATH  ".")
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)

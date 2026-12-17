@@ -18,7 +18,8 @@ LOCAL_C_INCLUDES := \
 
 LOCAL_SRC_FILES := \
     src/graph_utils.c \
-    src/graph_utils_island.c
+    src/graph_utils_island.c \
+    src/ipc_extn/src/graph_utils_ipc_extn.c
 
 LOCAL_CFLAGS += -flto -O3 -Wall -ffixed-x18 -std=c17
 

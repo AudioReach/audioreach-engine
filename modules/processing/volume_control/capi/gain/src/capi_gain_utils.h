@@ -35,7 +35,7 @@
 
 /* debug message */
 #define MIID_UNKNOWN 0
-#define GAIN_MSG_PREFIX "CAPI GAIN:[%lX] "
+#define GAIN_MSG_PREFIX "CAPI GAIN:[%X] "
 #define GAIN_MSG(ID, xx_ss_mask, xx_fmt, ...)\
          AR_MSG(xx_ss_mask, GAIN_MSG_PREFIX xx_fmt, ID, ##__VA_ARGS__)
 

@@ -5,6 +5,7 @@ LOCAL_MODULE := libposal_headers
 LOCAL_EXPORT_C_INCLUDE_DIRS := \
     $(LOCAL_PATH)/inc/linux \
     $(LOCAL_PATH)/inc/linux/stringl \
+    $(LOCAL_PATH)/inc/linux/comdef \
     $(LOCAL_PATH)/inc
 LOCAL_VENDOR_MODULE := true
 include $(BUILD_HEADER_LIBRARY)
@@ -17,6 +18,7 @@ LOCAL_VENDOR_MODULE := true
 LOCAL_C_INCLUDES := \
     $(LOCAL_PATH)/inc/linux \
     $(LOCAL_PATH)/inc/linux/stringl \
+    $(LOCAL_PATH)/inc/linux/comdef \
     $(LOCAL_PATH)/inc \
     $(LOCAL_PATH)/inc/private \
     $(LOCAL_PATH)/inc/generic \
@@ -49,6 +51,7 @@ LOCAL_SRC_FILES := \
     src/linux/posal_linux_thread.c \
     src/linux/posal_mem_prof.c \
     src/linux/posal_memory.c \
+    src/linux/posal_memory_heap.c \
     src/linux/posal_memory_island.c \
     src/linux/posal_memory_stats.c \
     src/linux/posal_memorymap.c \
@@ -59,7 +62,6 @@ LOCAL_SRC_FILES := \
     src/linux/posal_power_mgr.c \
     src/linux/posal_rtld.c \
     src/linux/posal_thread_attr_cfg.c \
-    src/linux/posal_time.c \
     src/linux/posal_timer.c \
     src/linux/private/posal_private.c
 
@@ -76,7 +78,7 @@ LOCAL_SHARED_LIBRARIES := \
     liblx-osal \
     libdiag
 
-LOCAL_HEADER_LIBRARIES := libarosal_headers libspf_interfaces_headers libspf_api libspf_utils_headers libprivate_api_headers libplatform_cfg_headers
+LOCAL_HEADER_LIBRARIES := libarosal_headers libspf_interfaces_headers libspf_api libspf_utils_headers libprivate_api_headers libplatform_cfg_headers libdiag_headers
 LOCAL_STATIC_LIBRARIES :=
 
 include $(BUILD_STATIC_LIBRARY)

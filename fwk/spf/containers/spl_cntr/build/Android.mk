@@ -6,6 +6,7 @@ LOCAL_EXPORT_C_INCLUDE_DIRS := \
     $(LOCAL_PATH)/inc \
     $(LOCAL_PATH)/cmn/inc \
     $(LOCAL_PATH)/ext/cntr_proc_dur_fwk_ext/inc \
+    $(LOCAL_PATH)/ext/ipc_fwk_ext/inc \
     $(LOCAL_PATH)/ext/voice_delivery_fwk_ext/inc \
     $(LOCAL_PATH)/ext/sync_fwk_ext/inc
 
@@ -23,6 +24,7 @@ LOCAL_C_INCLUDES := \
     $(LOCAL_PATH)/cmn/inc \
     $(LOCAL_PATH)/core/src \
     $(LOCAL_PATH)/ext/cntr_proc_dur_fwk_ext/inc \
+    $(LOCAL_PATH)/ext/ipc_fwk_ext/inc \
     $(LOCAL_PATH)/ext/voice_delivery_fwk_ext/inc \
     $(LOCAL_PATH)/ext/sync_fwk_ext/inc
 
@@ -39,6 +41,7 @@ LOCAL_SRC_FILES := \
     core/src/spl_cntr_gpd.c \
     core/src/spl_cntr_pm.c \
     ext/cntr_proc_dur_fwk_ext/src/spl_cntr_proc_dur_fwk_ext.c \
+    ext/ipc_fwk_ext/src/spl_cntr_ipc_fwk_ext.c \
     ext/sync_fwk_ext/src/spl_cntr_sync_fwk_ext.c \
     ext/voice_delivery_fwk_ext/src/spl_cntr_voice_delivery_fwk_ext.c
 

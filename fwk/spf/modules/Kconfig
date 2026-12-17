@@ -44,13 +44,16 @@ config SH_MEM_PUSH_MODE
         tristate "Enable SH_MEM_PUSH_MODE Library"
         default y
 
-config IRM
-        bool "Enable Integrated Resource Monitor (IRM)"
-        default n
-        help
-            Enable the Integrated Resource Monitor module for tracking and
-            managing system resources. The IRM module provides real-time monitoring
-            capabilities
+config HISTORY_BUFFER
+        tristate "Enable HISTORY_BUFFER Library"
+        default y
 
-            When disabled, stub implementation is compiled.
+config IPC_TX
+        tristate "Enable IPC_TX Library"
+        default n
+
+config IPC_RX
+        tristate "Enable IPC_RX Library"
+        default n
+
 endmenu

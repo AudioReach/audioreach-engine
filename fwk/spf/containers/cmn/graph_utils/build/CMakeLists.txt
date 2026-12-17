@@ -1,9 +1,6 @@
 #[[
    @file CMakeLists.txt
-
    @brief
-
-
 ]]
 cmake_minimum_required(VERSION 3.10)
 
@@ -16,6 +13,7 @@ set (lib_incs_list
 set (lib_srcs_list
      ${LIB_ROOT}/src/graph_utils.c
      ${LIB_ROOT}/src/graph_utils_island.c
+     ${LIB_ROOT}/src/ipc_extn/src/graph_utils_ipc_extn.c
     )
 
 #Call spf_build_static_library to generate the static library

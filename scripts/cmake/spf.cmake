@@ -116,7 +116,7 @@ function(spf_module_sources)
 			list(APPEND
 				post_build_commands
 				COMMAND
-				${CMAKE_COMMAND} -E make_directory ${PROJECT_BINARY_DIR}/h2xml_autogen
+				mkdir -p ${PROJECT_BINARY_DIR}/h2xml_autogen
 				COMMAND
 				${H2XML} -conf ${H2XML_CONFIG} ${H2XML_FLAGS} -o ${PROJECT_BINARY_DIR}/h2xml_autogen ${H2XML_INCLUDES} -t spfModule -a "@h2xml_processors{${PROC_DOMAIN_NAME}}" ${abs_path}
 			)
@@ -167,7 +167,7 @@ function(spf_module_sources)
 			list(APPEND
 				post_build_commands
 				COMMAND
-				${CMAKE_COMMAND} -E make_directory ${PROJECT_BINARY_DIR}/h2xml_autogen
+				mkdir -p ${PROJECT_BINARY_DIR}/h2xml_autogen
 				COMMAND
 				${H2XML} -conf ${H2XML_CONFIG} ${H2XML_FLAGS} -o ${PROJECT_BINARY_DIR}/h2xml_autogen ${H2XML_INCLUDES} -t spfModule -a "@h2xml_processors{${PROC_DOMAIN_NAME}}" ${abs_path}
 			)
@@ -191,13 +191,6 @@ function(spf_module_sources)
 		add_library(${SPF_MODULE_NAME} SHARED "" )
 		set(json_file "${PROJECT_BINARY_DIR}/libs_cfg/${SPF_MODULE_NAME}.json")
 		target_compile_options(${SPF_MODULE_NAME} PRIVATE ${SPF_MODULE_CFLAGS})
-
-		if(ARCH STREQUAL "hexagon")
-			target_sources(${SPF_MODULE_NAME} PRIVATE
-				"${CMAKE_SOURCE_DIR}/arch/hexagon/version_shared_lib.c")
-			target_compile_definitions(${SPF_MODULE_NAME} PRIVATE
-				"CAPI_SO_VERSION=\"${SPF_MODULE_NAME}.so.${SPF_MODULE_MAJOR_VER}.${SPF_MODULE_MINOR_VER}\"")
-		endif()
 		file(WRITE ${json_file} 
 		"[\n"
 		"   {\n"
@@ -238,7 +231,7 @@ function(spf_module_sources)
 			list(APPEND
 				post_build_commands
 				COMMAND
-				${CMAKE_COMMAND} -E make_directory ${PROJECT_BINARY_DIR}/h2xml_autogen
+				mkdir -p ${PROJECT_BINARY_DIR}/h2xml_autogen
 				COMMAND
 				${H2XML} -conf ${H2XML_CONFIG} ${H2XML_FLAGS} -o ${PROJECT_BINARY_DIR}/h2xml_autogen ${H2XML_INCLUDES} -t spfModule -a "@h2xml_processors{${PROC_DOMAIN_NAME}}" ${abs_path}
 			)

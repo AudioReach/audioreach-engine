@@ -22,12 +22,6 @@ INCLUDE FILES FOR MODULE
 /*--------------------------------------------------------------*/
 /* Macro / Global definitions                                            */
 /* -------------------------------------------------------------*/
-#ifdef __ZEPHYR__
-#define POSAL_CLOCK_ID CLOCK_MONOTONIC
-#else
-#define POSAL_CLOCK_ID CLOCK_BOOTTIME
-#endif
-
 #define ATS_TIMER_MAX_DURATION 0
 #define TIMER_SIGNAL_MARGIN 300
 #define TIMER_SLEEP_MARGIN 200
@@ -58,26 +52,7 @@ ar_result_t posal_timer_destroy(posal_timer_t *pp_obj)
 ar_result_t posal_timer_destroy_v2(posal_timer_t *pp_obj)
 {
    posal_timer_info_t *p_timer = NULL;
-   int nStatus = AR_EOK;
-
-   if (!pp_obj || !*pp_obj)
-      return AR_EBADPARAM;
-
-   p_timer = (posal_timer_info_t *)(*pp_obj);
-   if (!p_timer->timer_obj)
-      return AR_EBADPARAM;
-
-   timer_t *timerId = (timer_t *)p_timer->timer_obj;
-
-   nStatus = timer_delete(*timerId);
-   if (nStatus != 0) {
-      AR_MSG(DBG_ERROR_PRIO, "Failed to destroy timer");
-      return AR_EFAILED;
-   }
-
-   free(timerId);
-   free(p_timer);
-   *pp_obj = NULL;
+   int                 nStatus = 0;
 
    return AR_EOK;
 }
@@ -209,7 +184,7 @@ int32_t posal_timer_create_v2(posal_timer_t *                        pp_timer,
    timer_event.sigev_notify_function = &posal_timer_expire_cb;
    timer_event.sigev_value.sival_ptr = p_timer; //Save the timer info for callback function
 
-   nStatus = timer_create(POSAL_CLOCK_ID, &timer_event, timerId);
+   nStatus = timer_create(CLOCK_REALTIME, &timer_event, timerId);
    if (nStatus != 0)
    {
       AR_MSG(DBG_ERROR_PRIO, "Failed to create timer");
@@ -322,46 +297,6 @@ int32_t posal_timer_oneshot_start_duration(posal_timer_t p_obj, int64_t duration
 }
 
 /**
-  Starts the oneshot absolute timer.
-
-  @datatypes
-  posal_timer_t
-
-  @param[in] pTimer    Pointer to the POSAL timer object.
-  @param[in] duration  Duration of the timer, in microseconds.
-
-  @return
-  An indication of success (0) or failure (nonzero).
-
-  @dependencies
-  The timer must be created using posal_timer_create().
- */
-int32_t posal_timer_oneshot_start_absolute(posal_timer_t p_obj, int64_t time)
-{
-   int nStatus = AR_EOK;
-   posal_timer_info_t *p_timer = (posal_timer_info_t *)p_obj;
-   timer_t *timer = (timer_t*) p_timer->timer_obj;
-   struct itimerspec its = {0};
-
-   // Set the timer delay and interval
-   its.it_interval.tv_sec = 0;
-   its.it_interval.tv_nsec = 0;
-
-   //Indicates when the timer will fire next
-   its.it_value.tv_sec = time / 1000000;
-   its.it_value.tv_nsec = (time % 1000000) * 1000;
-
-   nStatus = timer_settime(*timer, TIMER_ABSTIME, &its, NULL);
-   if (nStatus != 0)
-   {
-      AR_MSG(DBG_ERROR_PRIO, "Failed to start oneshot absolute timer for time: %lld", time);
-      return AR_EFAILED;
-   }
-
-   return AR_EOK;
-}
-
-/**
   Starts the periodic timer.
 
   @datatypes
@@ -384,10 +319,10 @@ int32_t posal_timer_periodic_start(posal_timer_t p_obj, int64_t duration)
    struct itimerspec its = {0};
 
    //Set the timer delay and interval
-   its.it_interval.tv_sec  = duration / 1000000;
-   its.it_interval.tv_nsec = (duration % 1000000) * 1000;
-   its.it_value.tv_sec     = its.it_interval.tv_sec;
-   its.it_value.tv_nsec    = its.it_interval.tv_nsec;
+   its.it_interval.tv_sec = 0;
+   its.it_interval.tv_nsec = duration * 1000; //Convert duration to nanoseconds
+   its.it_value.tv_sec = 0;
+   its.it_value.tv_nsec = duration * 1000; //Indicates when the timer will fire next
 
    //Start the timer
    nStatus = timer_settime(*timer, 0, &its, NULL);
