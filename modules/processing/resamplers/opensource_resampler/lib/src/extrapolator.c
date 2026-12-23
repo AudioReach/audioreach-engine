@@ -6,6 +6,18 @@
 //      Distributed under the BSD Software License (see license.txt)      //
 ////////////////////////////////////////////////////////////////////////////
 
+/*
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+/*
+ * Derived from audio-resampler (https://github.com/dbry/audio-resampler).
+ * The license.txt referenced in the original notice above is reproduced
+ * in the NOTICES section of the top-level LICENSE file of this project.
+ */
+
 // extrapolator.c
 // SPF adaptation: replaced exit(1) with AR_MSG log + early return (line ~226).
 

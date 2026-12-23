@@ -6,6 +6,18 @@
 //        Distributed under the BSD Software License (see LICENSE)        //
 ////////////////////////////////////////////////////////////////////////////
 
+/*
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+/*
+ * Derived from audio-resampler (https://github.com/dbry/audio-resampler).
+ * The license.txt referenced in the original notice above is reproduced
+ * in the NOTICES section of the top-level LICENSE file of this project.
+ */
+
 // workers.h
 // SPF adaptation: removed <windows.h>/<process.h>/<pthread.h> platform
 // threading headers — ENABLE_THREADS is not defined for SPF/Hexagon builds
