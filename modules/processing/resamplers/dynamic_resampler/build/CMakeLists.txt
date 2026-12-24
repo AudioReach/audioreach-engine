@@ -2,29 +2,29 @@
    @file CMakeLists.txt
 
    @brief
+   Builds the stub for the hw/sw (FIR) dynamic resampler library.
+   The prebuilt libdynamic_resampler.a is not part of this tree; this stub
+   provides the hwsw_rs_lib_* / resamp_calc_fixedout API used by pcm_mf_cnv
+   (MFC, PCM_CNV, PCM_DEC, PCM_ENC). Use MFC_OSRC for sample rate conversion.
 
 ]]
 cmake_minimum_required(VERSION 3.10)
 
 #Include directories
-set(dynamic_resampler_includes
-	${LIB_ROOT}/inc
+set(lib_incs_list
+    ${LIB_ROOT}/inc
 )
 
-spf_module_sources(
-   KCONFIG     CONFIG_DYNAMIC_RESAMPLER
-   NAME        dynamic_resampler
-   MAJOR_VER   1
-   MINOR_VER   0
-   AMDB_ITYPE  "capi"
-   AMDB_MTYPE  "pp"
-   AMDB_MID    "0x07001016"
-   AMDB_TAG    "capi_dynamic_resampler"
-   AMDB_MOD_NAME  "MODULE_ID_DYNAMIC_RESAMPLER"
-   INCLUDES    ${dynamic_resampler_includes}
-   H2XML_HEADERS  "${LIB_ROOT}/api/dynamic_resampler_api.h"
-   CFLAGS      ""
-   STATIC_LIB_PATH "${LIB_ROOT}/bin/arm/libdynamic_resampler.a"
+#Add the source files
+set(lib_srcs_list
+    ${LIB_ROOT}/stub_src/hwsw_rs_lib_stub.cpp
 )
 
-
+#Call spf_build_static_library to generate the static library
+spf_build_static_library(dynamic_resampler_stub
+                         "${lib_incs_list}"
+                         "${lib_srcs_list}"
+                         "${lib_defs_list}"
+                         "${lib_flgs_list}"
+                         "${lib_link_libs_list}"
+                        )
