@@ -5,7 +5,7 @@ run-name: ${{ github.event.pull_request.number && 'Pre Merge Build PR:' || 'Pre 
 on:
   workflow_dispatch:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, edited]
     branches:
       - master
     paths-ignore:
@@ -13,6 +13,12 @@ on:
 
 jobs:
   load_parameters:
+    # "edited" exists so that a changed "Depends-on:" line is built again (ci/DEPENDS_ON.md).
+    # Any other edit, such as a new title, must not start a build; the jobs below need this one.
+    if: >-
+      github.event.action != 'edited' ||
+      contains(github.event.pull_request.body, 'Depends-on') ||
+      contains(github.event.changes.body.from, 'Depends-on')
     uses: Audioreach/audioreach-workflows/.github/workflows/loading.yml@master
     with:
       event_name: ${{ github.event_name }}

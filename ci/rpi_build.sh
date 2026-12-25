@@ -5,6 +5,8 @@
 set -ex
 # Source SDK environment 
 source ${GITHUB_WORKSPACE}/install/environment-setup-cortexa7t2hf-neon-vfpv4-poky-linux-gnueabi
+# Build the pull requests named by "Depends-on:" (see ci/DEPENDS_ON.md)
+source "$(dirname "${BASH_SOURCE[0]}")/depends_on.sh"
 
 # Make sure we are in the right directory
 cd ${GITHUB_WORKSPACE}
